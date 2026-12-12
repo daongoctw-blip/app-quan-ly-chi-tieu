@@ -3,27 +3,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MISA-Style Sổ Thu Chi & Báo Cáo Tài Chính (Ngày / Tháng / Quý / Năm)</title>
+<title>Sổ Thu Chi & Báo Cáo Tài Chính Cao Cấp (Ngày / Tháng / Quý / Năm)</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <style>
   :root {
-    --misa-blue: #0055b8;
-    --misa-blue-dark: #003e8a;
-    --misa-blue-light: #e8f1fc;
-    --misa-teal: #0f766e;
-    --bg: #f1f5f9;
+    --luxury-navy: #0f172a;
+    --luxury-slate: #1e293b;
+    --luxury-emerald: #065f46;
+    --luxury-emerald-bright: #047857;
+    --luxury-gold: #b45309;
+    --luxury-gold-soft: #fef3c7;
+    --luxury-accent: #c59b27;
+    --bg: #f6f5f0;
+    --bg-elevated: #fbfaf7;
     --card: #ffffff;
     --text: #0f172a;
     --muted: #64748b;
-    --border: #e2e8f0;
+    --border: #e6e2d8;
     --income: #15803d;
     --income-bg: #dcfce7;
-    --expense: #dc2626;
-    --expense-bg: #fee2e2;
+    --expense: #be123c;
+    --expense-bg: #ffe4e6;
     --warn: #b45309;
     --warn-bg: #fef3c7;
-    --radius: 12px;
-    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    --radius: 16px;
+    --shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+    --shadow-lg: 0 24px 60px -15px rgba(15, 23, 42, 0.28);
   }
 
   * {
@@ -34,62 +39,71 @@
   }
 
   body {
-    background: var(--bg);
+    background:
+      radial-gradient(circle at 12% 0%, rgba(197, 155, 39, 0.08) 0%, transparent 38%),
+      radial-gradient(circle at 92% 10%, rgba(6, 95, 70, 0.07) 0%, transparent 40%),
+      var(--bg);
     color: var(--text);
-    line-height: 1.45;
-    padding-bottom: 48px;
+    line-height: 1.5;
+    padding-bottom: 56px;
   }
 
-  /* Topbar phong cách ứng dụng kế toán - tài chính MISA */
+  /* Topbar sang trọng kiểu Private Wealth / Executive Ledger */
   .topbar {
-    background: linear-gradient(135deg, var(--misa-blue-dark), var(--misa-blue));
-    color: #fff;
-    padding: 14px 20px;
+    background: linear-gradient(125deg, #0b1120 0%, #131c31 55%, #0c2d27 100%);
+    color: #f8fafc;
+    padding: 16px 24px;
     position: sticky;
     top: 0;
     z-index: 40;
-    box-shadow: 0 4px 14px rgba(0, 85, 184, 0.22);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.26);
+    box-shadow: 0 12px 32px rgba(2, 6, 23, 0.22);
+    backdrop-filter: blur(10px);
   }
 
   .topbar-inner {
-    max-width: 1320px;
+    max-width: 1340px;
     margin: 0 auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
+    gap: 16px;
     flex-wrap: wrap;
   }
 
   .brand {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
   }
 
   .brand-logo {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.16);
-    border: 1px solid rgba(255, 255, 255, 0.28);
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #e5c158, #b4861e);
+    color: #0b1120;
+    border: 1px solid rgba(255, 248, 220, 0.55);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: 800;
-    font-size: 18px;
+    font-weight: 900;
+    font-size: 19px;
     letter-spacing: -0.5px;
+    box-shadow: 0 6px 18px rgba(197, 155, 39, 0.35);
   }
 
   .brand-title {
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 800;
-    letter-spacing: 0.2px;
+    letter-spacing: 0.4px;
+    color: #fffdf7;
   }
 
   .brand-sub {
     font-size: 12px;
-    opacity: 0.88;
+    color: #cbd5e1;
+    margin-top: 1px;
   }
 
   .top-actions {
@@ -99,43 +113,46 @@
     flex-wrap: wrap;
   }
 
+  /* Navigation Tabs */
   .nav-tabs {
-    max-width: 1320px;
-    margin: 16px auto 0;
-    padding: 0 16px;
+    max-width: 1340px;
+    margin: 20px auto 0;
+    padding: 0 18px;
     display: flex;
-    gap: 8px;
+    gap: 10px;
     flex-wrap: wrap;
   }
 
   .nav-tab {
-    background: #fff;
-    color: var(--text);
+    background: var(--card);
+    color: #475569;
     border: 1px solid var(--border);
-    padding: 9px 16px;
-    border-radius: 10px;
+    padding: 10px 18px;
+    border-radius: 12px;
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
-    transition: all 0.15s;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
   }
 
   .nav-tab:hover {
-    border-color: var(--misa-blue);
-    color: var(--misa-blue);
+    border-color: var(--luxury-accent);
+    color: var(--luxury-navy);
+    transform: translateY(-1px);
   }
 
   .nav-tab.active {
-    background: var(--misa-blue);
-    color: #fff;
-    border-color: var(--misa-blue);
-    box-shadow: 0 3px 10px rgba(0, 85, 184, 0.22);
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: #f8e39b;
+    border-color: rgba(197, 155, 39, 0.55);
+    box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.35);
   }
 
   .container {
-    max-width: 1320px;
-    margin: 16px auto 0;
-    padding: 0 16px;
+    max-width: 1340px;
+    margin: 18px auto 0;
+    padding: 0 18px;
   }
 
   .tab-panel {
@@ -144,124 +161,158 @@
 
   .tab-panel.active {
     display: block;
+    animation: fadeIn 0.22s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 
   /* Buttons */
   .btn {
     border: 1px solid transparent;
-    border-radius: 8px;
-    padding: 8px 14px;
+    border-radius: 10px;
+    padding: 9px 15px;
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    transition: all 0.15s;
+    transition: all 0.18s ease;
     text-decoration: none;
   }
 
+  .btn:active {
+    transform: scale(0.985);
+  }
+
   .btn-primary {
-    background: var(--misa-blue);
+    background: linear-gradient(135deg, #0f172a, #1e293b);
     color: #fff;
+    border-color: rgba(197, 155, 39, 0.35);
+    box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.45);
   }
 
   .btn-primary:hover {
-    background: var(--misa-blue-dark);
+    background: linear-gradient(135deg, #1e293b, #065f46);
   }
 
   .btn-success {
-    background: var(--income);
+    background: linear-gradient(135deg, #047857, #15803d);
     color: #fff;
+    box-shadow: 0 6px 16px -6px rgba(21, 128, 61, 0.45);
   }
 
   .btn-success:hover {
-    filter: brightness(0.94);
+    filter: brightness(1.05);
   }
 
   .btn-danger {
-    background: var(--expense);
+    background: linear-gradient(135deg, #be123c, #e11d48);
     color: #fff;
+    box-shadow: 0 6px 16px -6px rgba(190, 18, 60, 0.4);
   }
 
   .btn-danger:hover {
-    filter: brightness(0.94);
+    filter: brightness(1.05);
   }
 
   .btn-ghost {
-    background: rgba(255, 255, 255, 0.14);
-    color: #fff;
-    border-color: rgba(255, 255, 255, 0.26);
+    background: rgba(255, 255, 255, 0.08);
+    color: #f1f5f9;
+    border-color: rgba(255, 255, 255, 0.16);
   }
 
   .btn-ghost:hover {
-    background: rgba(255, 255, 255, 0.24);
+    background: rgba(212, 175, 55, 0.16);
+    border-color: rgba(212, 175, 55, 0.45);
+    color: #fef08a;
   }
 
   .btn-outline {
-    background: #fff;
+    background: var(--bg-elevated);
     color: var(--text);
     border-color: var(--border);
   }
 
   .btn-outline:hover {
-    background: #f8fafc;
+    background: #ffffff;
     border-color: #cbd5e1;
   }
 
   .btn-sm {
-    padding: 5px 10px;
+    padding: 6px 11px;
     font-size: 12px;
-    border-radius: 6px;
+    border-radius: 8px;
   }
 
-  /* Cards & KPIs */
+  /* KPI Cards */
   .kpi-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 14px;
-    margin-bottom: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
   }
 
   .kpi-card {
-    background: var(--card);
+    background: linear-gradient(180deg, #ffffff 0%, #fcfbf8 100%);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 16px 18px;
+    padding: 18px 20px;
     box-shadow: var(--shadow);
     position: relative;
     overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
 
-  .kpi-card::before {
+  .kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 32px -12px rgba(15, 23, 42, 0.12);
+  }
+
+  .kpi-card::after {
     content: "";
     position: absolute;
-    left: 0;
     top: 0;
-    bottom: 0;
-    width: 4px;
-    background: var(--misa-blue);
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--luxury-accent), #e5c158);
   }
 
-  .kpi-card.income::before { background: var(--income); }
-  .kpi-card.expense::before { background: var(--expense); }
-  .kpi-card.balance::before { background: var(--misa-blue); }
-  .kpi-card.avg::before { background: var(--warn); }
+  .kpi-card.income::after {
+    background: linear-gradient(90deg, #047857, #22c55e);
+  }
+
+  .kpi-card.expense::after {
+    background: linear-gradient(90deg, #be123c, #fb7185);
+  }
+
+  .kpi-card.balance::after {
+    background: linear-gradient(90deg, #0f172a, var(--luxury-accent));
+  }
+
+  .kpi-card.avg::after {
+    background: linear-gradient(90deg, #b45309, #f59e0b);
+  }
 
   .kpi-label {
-    font-size: 12px;
-    font-weight: 700;
+    font-size: 11px;
+    font-weight: 800;
     color: var(--muted);
     text-transform: uppercase;
-    letter-spacing: 0.4px;
-    margin-bottom: 6px;
+    letter-spacing: 0.7px;
+    margin-bottom: 8px;
   }
 
   .kpi-val {
-    font-size: 22px;
+    font-size: 23px;
     font-weight: 800;
     color: var(--text);
-    margin-bottom: 4px;
+    margin-bottom: 5px;
+    letter-spacing: -0.3px;
   }
 
   .kpi-card.income .kpi-val { color: var(--income); }
@@ -275,8 +326,8 @@
   /* Main layout */
   .main-split {
     display: grid;
-    grid-template-columns: 380px 1fr;
-    gap: 16px;
+    grid-template-columns: 390px 1fr;
+    gap: 18px;
     align-items: start;
   }
 
@@ -290,16 +341,18 @@
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 18px;
+    padding: 20px;
     box-shadow: var(--shadow);
-    margin-bottom: 16px;
+    margin-bottom: 18px;
   }
 
   .card-title {
     font-size: 15px;
     font-weight: 800;
-    color: var(--text);
-    margin-bottom: 14px;
+    color: var(--luxury-navy);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f1ede4;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -311,36 +364,43 @@
   .type-switch {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-bottom: 14px;
+    gap: 10px;
+    margin-bottom: 15px;
   }
 
   .type-opt {
     border: 1.5px solid var(--border);
-    background: #f8fafc;
-    border-radius: 10px;
-    padding: 10px;
+    background: var(--bg-elevated);
+    border-radius: 12px;
+    padding: 11px;
     text-align: center;
     font-weight: 800;
     font-size: 13px;
     cursor: pointer;
-    transition: all 0.15s;
+    transition: all 0.18s ease;
+    color: #475569;
+  }
+
+  .type-opt:hover {
+    border-color: #cbd5e1;
   }
 
   .type-opt.active-expense {
     background: var(--expense-bg);
     border-color: var(--expense);
     color: var(--expense);
+    box-shadow: 0 4px 12px -4px rgba(190, 18, 60, 0.25);
   }
 
   .type-opt.active-income {
     background: var(--income-bg);
     border-color: var(--income);
     color: var(--income);
+    box-shadow: 0 4px 12px -4px rgba(21, 128, 61, 0.25);
   }
 
   .form-group {
-    margin-bottom: 12px;
+    margin-bottom: 13px;
   }
 
   .form-label {
@@ -348,93 +408,100 @@
     font-size: 12px;
     font-weight: 700;
     color: #334155;
-    margin-bottom: 5px;
+    margin-bottom: 6px;
   }
 
   .form-control {
     width: 100%;
-    padding: 9px 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
+    padding: 10px 13px;
+    border: 1px solid #dcd7ca;
+    border-radius: 10px;
     font-size: 14px;
     color: var(--text);
     background: #fff;
-    transition: border-color 0.15s;
+    transition: all 0.18s ease;
   }
 
   .form-control:focus {
     outline: none;
-    border-color: var(--misa-blue);
-    box-shadow: 0 0 0 3px rgba(0, 85, 184, 0.12);
+    border-color: var(--luxury-accent);
+    box-shadow: 0 0 0 3px rgba(197, 155, 39, 0.16);
   }
 
   .form-row-2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    gap: 11px;
   }
 
   .quick-amounts {
     display: flex;
     gap: 6px;
     flex-wrap: wrap;
-    margin-top: 6px;
+    margin-top: 8px;
   }
 
   .chip-amt {
-    background: #f1f5f9;
-    border: 1px solid #cbd5e1;
+    background: #f8f6f0;
+    border: 1px solid #e2ddd0;
     border-radius: 999px;
-    padding: 3px 9px;
+    padding: 4px 10px;
     font-size: 11px;
     font-weight: 700;
     color: #334155;
     cursor: pointer;
+    transition: all 0.15s;
   }
 
   .chip-amt:hover {
-    background: var(--misa-blue-light);
-    border-color: var(--misa-blue);
-    color: var(--misa-blue);
+    background: #fef6dc;
+    border-color: var(--luxury-accent);
+    color: #78350f;
   }
 
   /* Filter bar */
   .filter-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 10px;
-    margin-bottom: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    gap: 11px;
+    margin-bottom: 14px;
   }
 
   .period-pills {
     display: flex;
-    gap: 6px;
+    gap: 7px;
     flex-wrap: wrap;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
   }
 
   .period-pill {
-    padding: 6px 12px;
+    padding: 7px 14px;
     border-radius: 999px;
     border: 1px solid var(--border);
-    background: #f8fafc;
+    background: var(--bg-elevated);
     font-size: 12px;
     font-weight: 700;
-    color: #334155;
+    color: #475569;
     cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .period-pill:hover {
+    border-color: var(--luxury-accent);
+    color: var(--luxury-navy);
   }
 
   .period-pill.active {
-    background: var(--misa-blue-light);
-    border-color: var(--misa-blue);
-    color: var(--misa-blue);
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    border-color: rgba(197, 155, 39, 0.5);
+    color: #f8e39b;
   }
 
   /* Table */
   .table-wrap {
     overflow-x: auto;
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 12px;
   }
 
   table {
@@ -445,23 +512,23 @@
   }
 
   th {
-    background: #f8fafc;
-    color: #334155;
+    background: #f8f6f0;
+    color: #1e293b;
     font-weight: 800;
     text-align: left;
-    padding: 10px 12px;
+    padding: 11px 13px;
     border-bottom: 1px solid var(--border);
     white-space: nowrap;
   }
 
   td {
-    padding: 10px 12px;
-    border-bottom: 1px solid #f1f5f9;
+    padding: 11px 13px;
+    border-bottom: 1px solid #f3f0e8;
     vertical-align: middle;
   }
 
   tr:hover td {
-    background: #f8fafc;
+    background: #fcfbf7;
   }
 
   .num-col {
@@ -478,7 +545,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 3px 8px;
+    padding: 3px 9px;
     border-radius: 999px;
     font-size: 11px;
     font-weight: 700;
@@ -487,14 +554,18 @@
 
   .badge-inc { background: var(--income-bg); color: var(--income); }
   .badge-exp { background: var(--expense-bg); color: var(--expense); }
-  .badge-cat { background: var(--misa-blue-light); color: var(--misa-blue-dark); }
+  .badge-cat {
+    background: #f4f1ea;
+    color: #1e293b;
+    border: 1px solid #e5dfd2;
+  }
 
   /* Charts */
   .charts-grid {
     display: grid;
     grid-template-columns: 1.35fr 1fr;
-    gap: 16px;
-    margin-bottom: 16px;
+    gap: 18px;
+    margin-bottom: 18px;
   }
 
   @media (max-width: 900px) {
@@ -511,10 +582,10 @@
   /* Budget progress */
   .budget-item {
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px 14px;
-    margin-bottom: 10px;
-    background: #fafbfc;
+    border-radius: 12px;
+    padding: 13px 15px;
+    margin-bottom: 11px;
+    background: #fcfbf8;
   }
 
   .budget-top {
@@ -522,40 +593,41 @@
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    margin-bottom: 6px;
+    margin-bottom: 7px;
     font-size: 13px;
     font-weight: 700;
   }
 
   .progress-bar {
     height: 9px;
-    background: #e2e8f0;
+    background: #ece7dc;
     border-radius: 999px;
     overflow: hidden;
   }
 
   .progress-fill {
     height: 100%;
-    background: var(--misa-blue);
+    background: linear-gradient(90deg, #0f172a, var(--luxury-accent));
     border-radius: 999px;
     transition: width 0.25s;
   }
 
-  .progress-fill.warn { background: #f59e0b; }
-  .progress-fill.over { background: var(--expense); }
+  .progress-fill.warn { background: linear-gradient(90deg, #d97706, #f59e0b); }
+  .progress-fill.over { background: linear-gradient(90deg, #be123c, #f43f5e); }
 
   /* Toast */
   .toast {
     position: fixed;
-    bottom: 20px;
-    right: 20px;
+    bottom: 22px;
+    right: 22px;
     background: #0f172a;
-    color: #fff;
-    padding: 11px 16px;
-    border-radius: 10px;
+    color: #fef9c3;
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    padding: 12px 18px;
+    border-radius: 12px;
     font-size: 13px;
     font-weight: 600;
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+    box-shadow: 0 14px 30px rgba(2, 6, 23, 0.32);
     opacity: 0;
     transform: translateY(10px);
     transition: all 0.2s;
@@ -570,57 +642,97 @@
 
   .empty-state {
     text-align: center;
-    padding: 36px 16px;
+    padding: 38px 16px;
     color: var(--muted);
     font-size: 14px;
   }
 
-  /* Lock Screen / Mật khẩu cá nhân */
+  /* Màn hình khóa mật khẩu sang trọng */
   .lock-overlay {
     position: fixed;
     inset: 0;
     z-index: 200;
-    background: linear-gradient(135deg, #002c63 0%, #0055b8 55%, #0f766e 100%);
+    background:
+      radial-gradient(circle at 20% 20%, rgba(197, 155, 39, 0.22) 0%, transparent 42%),
+      radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.16) 0%, transparent 45%),
+      linear-gradient(145deg, #070c18 0%, #0f172a 52%, #092420 100%);
+    backdrop-filter: blur(12px);
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: 20px;
   }
 
   .lock-card {
     width: 100%;
-    max-width: 400px;
-    background: #ffffff;
+    max-width: 420px;
+    background: linear-gradient(180deg, #ffffff 0%, #fdfcf9 100%);
+    border-radius: 20px;
+    padding: 30px 28px;
+    box-shadow: var(--shadow-lg), 0 0 0 1px rgba(212, 175, 55, 0.35);
+    border: 1px solid rgba(226, 232, 240, 0.85);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .lock-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #b4861e, #f3d27a, #065f46);
+  }
+
+  .lock-emblem {
+    width: 48px;
+    height: 48px;
     border-radius: 14px;
-    padding: 24px;
-    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: linear-gradient(145deg, #0f172a, #1e293b);
+    color: #f3d27a;
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 10px 22px -8px rgba(15, 23, 42, 0.45);
   }
 
   .lock-badge {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: var(--misa-blue-light);
-    color: var(--misa-blue-dark);
+    background: #fef9e7;
+    color: #854d0e;
+    border: 1px solid #f3e2a6;
     font-size: 11px;
     font-weight: 800;
-    padding: 4px 10px;
+    letter-spacing: 0.5px;
+    padding: 4px 11px;
     border-radius: 999px;
     margin-bottom: 10px;
   }
 
   .lock-title {
-    font-size: 19px;
+    font-size: 21px;
     font-weight: 800;
-    color: var(--text);
+    color: var(--luxury-navy);
     margin-bottom: 6px;
+    letter-spacing: -0.2px;
   }
 
   .lock-desc {
     font-size: 13px;
     color: var(--muted);
-    margin-bottom: 16px;
+    margin-bottom: 18px;
+  }
+
+  .lock-card .form-control {
+    padding: 11px 14px;
+    border-radius: 11px;
+    background: #fffdf9;
   }
 
   .lock-error {
@@ -628,24 +740,31 @@
     font-size: 12px;
     font-weight: 700;
     min-height: 18px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
 
   .lock-actions {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 9px;
   }
 
-  .lock-sub-actions {
-    display: flex;
-    gap: 8px;
-    margin-top: 4px;
-  }
-
-  .lock-sub-actions .btn {
-    flex: 1;
+  .lock-submit-btn {
+    width: 100%;
     justify-content: center;
+    padding: 12px 16px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #065f46 100%);
+    color: #fffdf7;
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.55);
+  }
+
+  .lock-submit-btn:hover {
+    filter: brightness(1.06);
   }
 </style>
 </head>
@@ -653,31 +772,31 @@
 
 <div id="authLockScreen" class="lock-overlay" style="display:none;">
   <div class="lock-card">
-    <div class="lock-badge">🔐 BẢO MẬT SỔ THU CHI CÁ NHÂN</div>
+    <div class="lock-emblem">✦</div>
+    <div class="lock-badge">PRIVATE WEALTH VAULT • BẢO MẬT CÁ NHÂN</div>
     <div id="lockTitle" class="lock-title">Đăng nhập Sổ Thu Chi</div>
-    <div id="lockDesc" class="lock-desc">Nhập mật khẩu cá nhân để mở khóa và xem dữ liệu thu chi.</div>
+    <div id="lockDesc" class="lock-desc">Nhập mật khẩu cá nhân để mở khóa sổ tài chính của bạn.</div>
 
     <div class="form-group">
       <label class="form-label" for="lockPasswordInput">Mật khẩu cá nhân (tối thiểu 4 ký tự)</label>
-      <input id="lockPasswordInput" type="password" class="form-control" placeholder="Nhập mật khẩu..." autocomplete="current-password">
+      <input id="lockPasswordInput" type="password" class="form-control" placeholder="••••••••" autocomplete="current-password">
     </div>
 
     <div id="lockConfirmGroup" class="form-group" style="display:none;">
       <label class="form-label" for="lockPasswordConfirm">Xác nhận lại mật khẩu</label>
-      <input id="lockPasswordConfirm" type="password" class="form-control" placeholder="Nhập lại mật khẩu..." autocomplete="new-password">
+      <input id="lockPasswordConfirm" type="password" class="form-control" placeholder="••••••••" autocomplete="new-password">
     </div>
 
     <div id="lockError" class="lock-error"></div>
 
     <div class="lock-actions">
-      <button id="lockSubmitBtn" type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:11px;">
+      <button id="lockSubmitBtn" type="button" class="btn lock-submit-btn">
         🔓 Mở khóa sổ thu chi
       </button>
-      <div id="lockSubActions" class="lock-sub-actions">
-        <button id="lockSwitchResetBtn" type="button" class="btn btn-outline btn-sm">🔑 Đổi mật khẩu</button>
-        <button id="lockForgotBtn" type="button" class="btn btn-outline btn-sm" style="color:var(--expense);">♻ Quên mật khẩu</button>
-      </div>
-      <button id="lockCancelResetBtn" type="button" class="btn btn-outline btn-sm" style="display:none; justify-content:center;">
+      <button id="lockSwitchChangeBtn" type="button" class="btn btn-outline btn-sm" style="justify-content:center; padding:9px;">
+        🔑 Đổi mật khẩu
+      </button>
+      <button id="lockCancelChangeBtn" type="button" class="btn btn-outline btn-sm" style="display:none; justify-content:center; padding:9px;">
         ← Quay lại đăng nhập
       </button>
     </div>
@@ -687,9 +806,9 @@
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <div class="brand-logo">M</div>
+      <div class="brand-logo">✦</div>
       <div>
-        <div class="brand-title">SỔ THU CHI &amp; BÁO CÁO MISA-STYLE</div>
+        <div class="brand-title">SỔ THU CHI &amp; BÁO CÁO TÀI CHÍNH CÁ NHÂN</div>
         <div class="brand-sub">Quản lý thu chi Ngày • Tháng • Quý • Năm • Lịch sử &amp; Lọc đa chiều • Lưu trình duyệt (LocalStorage)</div>
       </div>
     </div>
@@ -793,7 +912,7 @@
             <input id="txNote" type="text" class="form-control" placeholder="Ví dụ: Ăn sáng, mua vật tư, lương tháng...">
           </div>
 
-          <button id="submitTxBtn" type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:11px;">
+          <button id="submitTxBtn" type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px;">
             💾 Lưu vào sổ thu chi
           </button>
         </form>
@@ -803,8 +922,8 @@
       <div class="card">
         <div class="card-title">
           <span>🕒 Lịch sử thu chi &amp; Bộ lọc lựa chọn</span>
-          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:var(--misa-blue-dark); cursor:pointer;">
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:#065f46; cursor:pointer;">
               <input id="autoFocusNewTx" type="checkbox" checked>
               Tự động nhảy tới kỳ của phiếu mới
             </label>
@@ -812,7 +931,6 @@
           </div>
         </div>
 
-        <!-- Chọn khung thời gian nhanh: Ngày / Từ ngày - Đến ngày / Tháng / Quý / Năm / Tất cả -->
         <div class="period-pills">
           <button class="period-pill" data-period="day">Theo Ngày</button>
           <button class="period-pill" data-period="range">Từ ngày – Đến ngày</button>
@@ -921,7 +1039,7 @@
       <div class="card">
         <div class="card-title">
           <span id="trendChartTitle">Biểu đồ Thu - Chi theo 12 Tháng</span>
-          <select id="reportGranularity" class="form-control" style="width:auto; padding:5px 10px; font-size:12px;">
+          <select id="reportGranularity" class="form-control" style="width:auto; padding:6px 12px; font-size:12px;">
             <option value="month">Theo Tháng (1–12)</option>
             <option value="quarter">Theo Quý (Q1–Q4)</option>
             <option value="year">Theo Năm</option>
@@ -1006,7 +1124,7 @@
             <label class="form-label" for="newCatBudget">Hạn mức chi dự kiến / tháng (VNĐ)</label>
             <input id="newCatBudget" type="number" min="0" step="50000" class="form-control" value="0" placeholder="0 nếu không đặt hạn mức">
           </div>
-          <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Thêm hạng mục</button>
+          <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:11px;">Thêm hạng mục</button>
         </form>
       </div>
 
@@ -1180,11 +1298,11 @@ function setFormType(type) {
 
   if (type === "expense") {
     submitBtn.className = "btn btn-danger";
-    submitBtn.style.cssText = "width:100%; justify-content:center; padding:11px;";
+    submitBtn.style.cssText = "width:100%; justify-content:center; padding:12px;";
     submitBtn.textContent = editingId ? "💾 Cập nhật phiếu chi" : "💾 Lưu phiếu chi";
   } else {
     submitBtn.className = "btn btn-success";
-    submitBtn.style.cssText = "width:100%; justify-content:center; padding:11px;";
+    submitBtn.style.cssText = "width:100%; justify-content:center; padding:12px;";
     submitBtn.textContent = editingId ? "💾 Cập nhật phiếu thu" : "💾 Lưu phiếu thu";
   }
   populateCategorySelects();
@@ -1299,7 +1417,7 @@ function renderKPIs(filtered) {
   const cumEl = document.getElementById("kpiCumulative");
   const cumNet = cumInc - cumExp;
   cumEl.textContent = (cumNet >= 0 ? "+" : "") + formatVND(cumNet);
-  cumEl.style.color = cumNet >= 0 ? "var(--misa-blue-dark)" : "var(--expense)";
+  cumEl.style.color = cumNet >= 0 ? "var(--luxury-navy)" : "var(--expense)";
   document.getElementById("kpiTotalCount").textContent = `Tổng ${transactions.length} giao dịch toàn sổ`;
 }
 
@@ -1483,8 +1601,8 @@ function renderReports(filtered) {
     data: {
       labels,
       datasets: [
-        { label: "Tổng Thu", data: incData, backgroundColor: "rgba(21, 128, 61, 0.82)", borderRadius: 5 },
-        { label: "Tổng Chi", data: expData, backgroundColor: "rgba(220, 38, 38, 0.82)", borderRadius: 5 }
+        { label: "Tổng Thu", data: incData, backgroundColor: "rgba(4, 120, 87, 0.85)", borderRadius: 6 },
+        { label: "Tổng Chi", data: expData, backgroundColor: "rgba(190, 18, 60, 0.85)", borderRadius: 6 }
       ]
     },
     options: {
@@ -1539,7 +1657,7 @@ function renderReports(filtered) {
   const expCats = catList.filter(c => c.type === "expense");
   if (catChartInstance) catChartInstance.destroy();
   const catCtx = document.getElementById("catChart").getContext("2d");
-  const palette = ["#0055b8", "#dc2626", "#0f766e", "#d97706", "#7c3aed", "#db2777", "#475569", "#0284c7"];
+  const palette = ["#0f172a", "#be123c", "#065f46", "#b45309", "#4338ca", "#9d174d", "#475569", "#0f766e"];
 
   catChartInstance = new Chart(catCtx, {
     type: "doughnut",
@@ -1865,10 +1983,8 @@ refreshAll();
   const confirmInp = document.getElementById("lockPasswordConfirm");
   const errEl = document.getElementById("lockError");
   const submitBtn = document.getElementById("lockSubmitBtn");
-  const subActions = document.getElementById("lockSubActions");
-  const switchResetBtn = document.getElementById("lockSwitchResetBtn");
-  const forgotBtn = document.getElementById("lockForgotBtn");
-  const cancelResetBtn = document.getElementById("lockCancelResetBtn");
+  const switchChangeBtn = document.getElementById("lockSwitchChangeBtn");
+  const cancelChangeBtn = document.getElementById("lockCancelChangeBtn");
 
   async function sha256Hex(plain) {
     if (window.crypto && window.crypto.subtle) {
@@ -1891,27 +2007,27 @@ refreshAll();
 
     if (!hasPass) {
       lockMode = "setup";
-      titleEl.textContent = "🆕 Tạo mật khẩu cá nhân";
-      descEl.textContent = "Thiết lập mật khẩu riêng để bảo vệ sổ thu chi trên trình duyệt/thiết bị này.";
+      titleEl.textContent = "Tạo mật khẩu cá nhân";
+      descEl.textContent = "Thiết lập mật khẩu riêng để bảo vệ sổ tài chính trên trình duyệt này.";
       confirmGroup.style.display = "block";
       submitBtn.textContent = "💾 Lưu mật khẩu & Mở sổ";
-      subActions.style.display = "none";
-      cancelResetBtn.style.display = "none";
+      switchChangeBtn.style.display = "none";
+      cancelChangeBtn.style.display = "none";
     } else if (lockMode === "change") {
-      titleEl.textContent = "🔑 Đặt lại mật khẩu cá nhân mới";
+      titleEl.textContent = "Đổi mật khẩu cá nhân";
       descEl.textContent = "Nhập mật khẩu mới (tối thiểu 4 ký tự) và xác nhận lại.";
       confirmGroup.style.display = "block";
       submitBtn.textContent = "✅ Cập nhật mật khẩu mới";
-      subActions.style.display = "none";
-      cancelResetBtn.style.display = "inline-flex";
+      switchChangeBtn.style.display = "none";
+      cancelChangeBtn.style.display = "inline-flex";
     } else {
       lockMode = "login";
-      titleEl.textContent = "🔐 Đăng nhập Sổ Thu Chi";
-      descEl.textContent = "Nhập mật khẩu cá nhân để truy cập dữ liệu thu chi.";
+      titleEl.textContent = "Đăng nhập Sổ Thu Chi";
+      descEl.textContent = "Nhập mật khẩu cá nhân để mở khóa sổ tài chính của bạn.";
       confirmGroup.style.display = "none";
       submitBtn.textContent = "🔓 Mở khóa sổ thu chi";
-      subActions.style.display = "flex";
-      cancelResetBtn.style.display = "none";
+      switchChangeBtn.style.display = "inline-flex";
+      cancelChangeBtn.style.display = "none";
     }
 
     overlay.style.display = "flex";
@@ -1956,20 +2072,13 @@ refreshAll();
     }
   });
 
-  switchResetBtn.addEventListener("click", () => {
+  switchChangeBtn.addEventListener("click", () => {
     lockMode = "change";
     applyLockUI();
   });
 
-  cancelResetBtn.addEventListener("click", () => {
+  cancelChangeBtn.addEventListener("click", () => {
     lockMode = "login";
-    applyLockUI();
-  });
-
-  forgotBtn.addEventListener("click", () => {
-    if (!confirm("Xóa mật khẩu hiện tại để tạo mật khẩu mới? (Dữ liệu thu chi vẫn được giữ nguyên)")) return;
-    localStorage.removeItem(PASS_HASH_KEY);
-    lockMode = "setup";
     applyLockUI();
   });
 
