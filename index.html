@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
-<head>
+<head><link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0ea5e9">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sổ Thu Chi Cá Nhân — Giao Diện Ghi Chép &amp; Tùy Biến Hạng Mục</title>
@@ -1978,8 +1979,12 @@ renderAll();
   document.getElementById("changePassTopBtn")?.addEventListener("click", () => { mode = "change"; applyUI(); });
   [p1Inp, p2Inp].forEach(el => el.addEventListener("keydown", e => { if (e.key === "Enter") subBtn.click(); }));
 
-  applyUI();
+ applyUI();
 })();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js');
+}
 </script>
 </body>
 </html>
