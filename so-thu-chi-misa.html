@@ -695,7 +695,13 @@
       <div class="card">
         <div class="card-title">
           <span>🕒 Lịch sử thu chi &amp; Bộ lọc lựa chọn</span>
-          <button id="clearFiltersBtn" class="btn btn-outline btn-sm">Đặt lại bộ lọc</button>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:var(--misa-blue-dark); cursor:pointer;">
+              <input id="autoFocusNewTx" type="checkbox" checked>
+              Tự động nhảy tới kỳ của phiếu mới
+            </label>
+            <button id="clearFiltersBtn" class="btn btn-outline btn-sm">Đặt lại bộ lọc</button>
+          </div>
         </div>
 
         <!-- Chọn khung thời gian nhanh: Ngày / Tháng / Quý / Năm / Tất cả -->
@@ -1480,6 +1486,43 @@ function renderBudgets() {
   }).join("");
 }
 
+function ensureDateVisibleInCurrentFilter(dateStr) {
+  const autoFocusEl = document.getElementById("autoFocusNewTx");
+  if (!autoFocusEl || !autoFocusEl.checked || !dateStr) return;
+
+  const { year, month, quarter } = parseDateParts(dateStr);
+  const yearSel = document.getElementById("filterYear");
+  const monthSel = document.getElementById("filterMonth");
+  const quarterSel = document.getElementById("filterQuarter");
+  const dayInp = document.getElementById("filterDay");
+  const typeSel = document.getElementById("filterType");
+  const catSel = document.getElementById("filterCategory");
+  const walletSel = document.getElementById("filterWallet");
+
+  // Nếu người dùng đang lọc chặt loại/hạng mục/tài khoản khác phiếu vừa lưu thì mở rộng về "all" để thấy ngay phiếu thực tế vừa ghi
+  if (typeSel.value !== "all" && typeSel.value !== formType) typeSel.value = "all";
+  const savedCat = document.getElementById("txCategory").value;
+  const savedWallet = document.getElementById("txWallet").value;
+  if (catSel.value !== "all" && catSel.value !== savedCat) catSel.value = "all";
+  if (walletSel.value !== "all" && walletSel.value !== savedWallet) walletSel.value = "all";
+
+  if (yearSel.value !== "all" && Number(yearSel.value) !== year) {
+    yearSel.value = String(year);
+  }
+
+  if (activePeriod === "day") {
+    dayInp.value = dateStr;
+  } else if (activePeriod === "month") {
+    if (monthSel.value !== "all" && Number(monthSel.value) !== month) {
+      monthSel.value = String(month);
+    }
+  } else if (activePeriod === "quarter") {
+    if (quarterSel.value !== "all" && Number(quarterSel.value) !== quarter) {
+      quarterSel.value = String(quarter);
+    }
+  }
+}
+
 function refreshAll() {
   populateYearFilter();
   const filtered = getFilteredTransactions();
@@ -1488,6 +1531,15 @@ function refreshAll() {
   renderReports(filtered);
   renderBudgets();
 }
+
+window.addEventListener("storage", (e) => {
+  if (e.key === STORAGE_KEYS.TX || e.key === STORAGE_KEYS.CATS) {
+    loadState();
+    populateCategorySelects();
+    refreshAll();
+    showToast("Đã đồng bộ dữ liệu thu chi thực tế.");
+  }
+});
 
 // Events
 document.querySelectorAll(".nav-tab").forEach(tab => {
@@ -1548,6 +1600,7 @@ document.getElementById("txForm").addEventListener("submit", e => {
   }
 
   saveState();
+  ensureDateVisibleInCurrentFilter(date);
   resetTxForm();
   refreshAll();
 });
