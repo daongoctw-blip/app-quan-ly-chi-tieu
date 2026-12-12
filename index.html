@@ -574,9 +574,115 @@
     color: var(--muted);
     font-size: 14px;
   }
+
+  /* Lock Screen / Mật khẩu cá nhân */
+  .lock-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: linear-gradient(135deg, #002c63 0%, #0055b8 55%, #0f766e 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .lock-card {
+    width: 100%;
+    max-width: 400px;
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .lock-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--misa-blue-light);
+    color: var(--misa-blue-dark);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+
+  .lock-title {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .lock-desc {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .lock-error {
+    color: var(--expense);
+    font-size: 12px;
+    font-weight: 700;
+    min-height: 18px;
+    margin-bottom: 10px;
+  }
+
+  .lock-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .lock-sub-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .lock-sub-actions .btn {
+    flex: 1;
+    justify-content: center;
+  }
 </style>
 </head>
 <body>
+
+<div id="authLockScreen" class="lock-overlay" style="display:none;">
+  <div class="lock-card">
+    <div class="lock-badge">🔐 BẢO MẬT SỔ THU CHI CÁ NHÂN</div>
+    <div id="lockTitle" class="lock-title">Đăng nhập Sổ Thu Chi</div>
+    <div id="lockDesc" class="lock-desc">Nhập mật khẩu cá nhân để mở khóa và xem dữ liệu thu chi.</div>
+
+    <div class="form-group">
+      <label class="form-label" for="lockPasswordInput">Mật khẩu cá nhân (tối thiểu 4 ký tự)</label>
+      <input id="lockPasswordInput" type="password" class="form-control" placeholder="Nhập mật khẩu..." autocomplete="current-password">
+    </div>
+
+    <div id="lockConfirmGroup" class="form-group" style="display:none;">
+      <label class="form-label" for="lockPasswordConfirm">Xác nhận lại mật khẩu</label>
+      <input id="lockPasswordConfirm" type="password" class="form-control" placeholder="Nhập lại mật khẩu..." autocomplete="new-password">
+    </div>
+
+    <div id="lockError" class="lock-error"></div>
+
+    <div class="lock-actions">
+      <button id="lockSubmitBtn" type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:11px;">
+        🔓 Mở khóa sổ thu chi
+      </button>
+      <div id="lockSubActions" class="lock-sub-actions">
+        <button id="lockSwitchResetBtn" type="button" class="btn btn-outline btn-sm">🔑 Đổi mật khẩu</button>
+        <button id="lockForgotBtn" type="button" class="btn btn-outline btn-sm" style="color:var(--expense);">♻ Quên mật khẩu</button>
+      </div>
+      <button id="lockCancelResetBtn" type="button" class="btn btn-outline btn-sm" style="display:none; justify-content:center;">
+        ← Quay lại đăng nhập
+      </button>
+    </div>
+  </div>
+</div>
 
 <header class="topbar">
   <div class="topbar-inner">
@@ -588,6 +694,8 @@
       </div>
     </div>
     <div class="top-actions">
+      <button id="lockNowBtn" class="btn btn-ghost btn-sm">🔒 Khóa sổ</button>
+      <button id="changePassTopBtn" class="btn btn-ghost btn-sm">🔑 Đổi mật khẩu</button>
       <button id="exportCsvBtn" class="btn btn-ghost btn-sm">⬇ Xuất CSV</button>
       <button id="exportJsonBtn" class="btn btn-ghost btn-sm">💾 Sao lưu JSON</button>
       <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
@@ -704,9 +812,10 @@
           </div>
         </div>
 
-        <!-- Chọn khung thời gian nhanh: Ngày / Tháng / Quý / Năm / Tất cả -->
+        <!-- Chọn khung thời gian nhanh: Ngày / Từ ngày - Đến ngày / Tháng / Quý / Năm / Tất cả -->
         <div class="period-pills">
           <button class="period-pill" data-period="day">Theo Ngày</button>
+          <button class="period-pill" data-period="range">Từ ngày – Đến ngày</button>
           <button class="period-pill active" data-period="month">Theo Tháng</button>
           <button class="period-pill" data-period="quarter">Theo Quý</button>
           <button class="period-pill" data-period="year">Theo Năm</button>
@@ -749,6 +858,14 @@
           <div id="filterDayWrap" style="display:none;">
             <label class="form-label" for="filterDay">Ngày cụ thể</label>
             <input id="filterDay" type="date" class="form-control">
+          </div>
+          <div id="filterFromDateWrap" style="display:none;">
+            <label class="form-label" for="filterFromDate">Từ ngày</label>
+            <input id="filterFromDate" type="date" class="form-control">
+          </div>
+          <div id="filterToDateWrap" style="display:none;">
+            <label class="form-label" for="filterToDate">Đến ngày</label>
+            <input id="filterToDate" type="date" class="form-control">
           </div>
           <div>
             <label class="form-label" for="filterType">Loại phiếu</label>
@@ -940,7 +1057,6 @@ function showToast(msg) {
 }
 
 function parseDateParts(dateStr) {
-  // dateStr: YYYY-MM-DD
   const [y, m, d] = String(dateStr || "").split("-").map(Number);
   const year = y || new Date().getFullYear();
   const month = m || 1;
@@ -1007,9 +1123,12 @@ function setDefaultDates() {
   const mm = String(now.getMonth() + 1).padStart(2, "0");
   const dd = String(now.getDate()).padStart(2, "0");
   const todayStr = `${yyyy}-${mm}-${dd}`;
+  const firstDayMonthStr = `${yyyy}-${mm}-01`;
 
   document.getElementById("txDate").value = todayStr;
   document.getElementById("filterDay").value = todayStr;
+  document.getElementById("filterFromDate").value = firstDayMonthStr;
+  document.getElementById("filterToDate").value = todayStr;
   document.getElementById("filterMonth").value = String(now.getMonth() + 1);
   document.getElementById("filterQuarter").value = String(Math.ceil((now.getMonth() + 1) / 3));
 }
@@ -1078,16 +1197,19 @@ function setPeriodMode(period) {
   });
 
   const dayWrap = document.getElementById("filterDayWrap");
+  const fromWrap = document.getElementById("filterFromDateWrap");
+  const toWrap = document.getElementById("filterToDateWrap");
   const monthWrap = document.getElementById("filterMonthWrap");
   const quarterWrap = document.getElementById("filterQuarterWrap");
 
   dayWrap.style.display = period === "day" ? "block" : "none";
+  fromWrap.style.display = period === "range" ? "block" : "none";
+  toWrap.style.display = period === "range" ? "block" : "none";
   monthWrap.style.display = period === "month" ? "block" : "none";
   quarterWrap.style.display = period === "quarter" ? "block" : "none";
 
-  // Đồng bộ gợi ý độ chi tiết báo cáo khi chuyển chế độ kỳ
   const granSelect = document.getElementById("reportGranularity");
-  if (period === "day") granSelect.value = "day";
+  if (period === "day" || period === "range") granSelect.value = "day";
   else if (period === "month") granSelect.value = "month";
   else if (period === "quarter") granSelect.value = "quarter";
   else if (period === "year") granSelect.value = "year";
@@ -1100,6 +1222,8 @@ function getFilteredTransactions() {
   const monthVal = document.getElementById("filterMonth").value;
   const quarterVal = document.getElementById("filterQuarter").value;
   const dayVal = document.getElementById("filterDay").value;
+  const fromVal = document.getElementById("filterFromDate").value;
+  const toVal = document.getElementById("filterToDate").value;
   const typeVal = document.getElementById("filterType").value;
   const catVal = document.getElementById("filterCategory").value;
   const walletVal = document.getElementById("filterWallet").value;
@@ -1110,6 +1234,9 @@ function getFilteredTransactions() {
 
     if (activePeriod === "day") {
       if (dayVal && t.date !== dayVal) return false;
+    } else if (activePeriod === "range") {
+      if (fromVal && t.date < fromVal) return false;
+      if (toVal && t.date > toVal) return false;
     } else if (activePeriod === "month") {
       if (yearVal !== "all" && String(p.year) !== yearVal) return false;
       if (monthVal !== "all" && String(p.month) !== monthVal) return false;
@@ -1228,7 +1355,6 @@ function editTransaction(id) {
   document.getElementById("txAmount").value = item.amount;
   document.getElementById("txNote").value = item.note || "";
 
-  // Chuyển sang tab Sổ thu chi nếu đang ở tab khác
   document.querySelectorAll(".nav-tab").forEach(tab => tab.classList.remove("active"));
   document.querySelector('.nav-tab[data-tab="ledger"]').classList.add("active");
   document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
@@ -1257,7 +1383,6 @@ function renderReports(filtered) {
   const yearFilter = document.getElementById("filterYear").value;
   const monthFilter = document.getElementById("filterMonth").value;
 
-  // Nguồn dữ liệu biểu đồ xu hướng: dùng giao dịch theo năm đang chọn (hoặc toàn bộ nếu chọn Tất cả năm)
   const baseForTrend = transactions.filter(t => {
     const p = parseDateParts(t.date);
     if (yearFilter !== "all" && String(p.year) !== yearFilter) return false;
@@ -1316,7 +1441,6 @@ function renderReports(filtered) {
     document.getElementById("trendChartTitle").textContent = "Biểu đồ Thu - Chi qua các Năm";
     document.getElementById("summaryTableTitle").textContent = "Tổng hợp theo Năm";
   } else {
-    // day: các ngày xuất hiện trong danh sách đang lọc
     const dayMap = new Map();
     [...filtered].sort((a, b) => a.date.localeCompare(b.date)).forEach(t => {
       if (!dayMap.has(t.date)) {
@@ -1348,7 +1472,6 @@ function renderReports(filtered) {
     `;
   }).join("");
 
-  // Vẽ biểu đồ cột Thu - Chi
   const labels = rows.map(r => r.label);
   const incData = rows.map(r => r.income);
   const expData = rows.map(r => r.expense);
@@ -1378,7 +1501,6 @@ function renderReports(filtered) {
     }
   });
 
-  // Tổng hợp theo từng hạng mục (trên tập filtered)
   const catMap = new Map();
   let totalFilteredExpense = 0;
 
@@ -1414,7 +1536,6 @@ function renderReports(filtered) {
     }).join("");
   }
 
-  // Biểu đồ tròn cơ cấu chi theo hạng mục
   const expCats = catList.filter(c => c.type === "expense");
   if (catChartInstance) catChartInstance.destroy();
   const catCtx = document.getElementById("catChart").getContext("2d");
@@ -1445,7 +1566,6 @@ function renderBudgets() {
   const curM = now.getMonth() + 1;
   document.getElementById("budgetMonthLabel").textContent = `Thống kê tháng ${String(curM).padStart(2, "0")}/${curY}`;
 
-  // Tính chi thực tế tháng hiện tại theo hạng mục
   const actualByCat = new Map();
   transactions.forEach(t => {
     if (t.type !== "expense") return;
@@ -1499,7 +1619,6 @@ function ensureDateVisibleInCurrentFilter(dateStr) {
   const catSel = document.getElementById("filterCategory");
   const walletSel = document.getElementById("filterWallet");
 
-  // Nếu người dùng đang lọc chặt loại/hạng mục/tài khoản khác phiếu vừa lưu thì mở rộng về "all" để thấy ngay phiếu thực tế vừa ghi
   if (typeSel.value !== "all" && typeSel.value !== formType) typeSel.value = "all";
   const savedCat = document.getElementById("txCategory").value;
   const savedWallet = document.getElementById("txWallet").value;
@@ -1512,6 +1631,11 @@ function ensureDateVisibleInCurrentFilter(dateStr) {
 
   if (activePeriod === "day") {
     dayInp.value = dateStr;
+  } else if (activePeriod === "range") {
+    const fromInp = document.getElementById("filterFromDate");
+    const toInp = document.getElementById("filterToDate");
+    if (fromInp.value && dateStr < fromInp.value) fromInp.value = dateStr;
+    if (toInp.value && dateStr > toInp.value) toInp.value = dateStr;
   } else if (activePeriod === "month") {
     if (monthSel.value !== "all" && Number(monthSel.value) !== month) {
       monthSel.value = String(month);
@@ -1609,7 +1733,7 @@ document.querySelectorAll(".period-pill").forEach(pill => {
   pill.addEventListener("click", () => setPeriodMode(pill.dataset.period));
 });
 
-["filterYear", "filterMonth", "filterQuarter", "filterDay", "filterType", "filterCategory", "filterWallet", "filterSearch", "reportGranularity"].forEach(id => {
+["filterYear", "filterMonth", "filterQuarter", "filterDay", "filterFromDate", "filterToDate", "filterType", "filterCategory", "filterWallet", "filterSearch", "reportGranularity"].forEach(id => {
   document.getElementById(id).addEventListener("input", refreshAll);
   document.getElementById(id).addEventListener("change", refreshAll);
 });
@@ -1726,6 +1850,150 @@ setDefaultDates();
 populateCategorySelects();
 setFormType("expense");
 refreshAll();
+</script>
+
+<script>
+(function initPersonalPassLock() {
+  const PASS_HASH_KEY = "misa_style_personal_pass_hash_v1";
+  let lockMode = "login"; // "setup" | "login" | "change"
+
+  const overlay = document.getElementById("authLockScreen");
+  const titleEl = document.getElementById("lockTitle");
+  const descEl = document.getElementById("lockDesc");
+  const passInp = document.getElementById("lockPasswordInput");
+  const confirmGroup = document.getElementById("lockConfirmGroup");
+  const confirmInp = document.getElementById("lockPasswordConfirm");
+  const errEl = document.getElementById("lockError");
+  const submitBtn = document.getElementById("lockSubmitBtn");
+  const subActions = document.getElementById("lockSubActions");
+  const switchResetBtn = document.getElementById("lockSwitchResetBtn");
+  const forgotBtn = document.getElementById("lockForgotBtn");
+  const cancelResetBtn = document.getElementById("lockCancelResetBtn");
+
+  async function sha256Hex(plain) {
+    if (window.crypto && window.crypto.subtle) {
+      const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(plain));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    let h = 2166136261;
+    for (let i = 0; i < plain.length; i++) {
+      h ^= plain.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(16);
+  }
+
+  function applyLockUI() {
+    errEl.textContent = "";
+    passInp.value = "";
+    confirmInp.value = "";
+    const hasPass = Boolean(localStorage.getItem(PASS_HASH_KEY));
+
+    if (!hasPass) {
+      lockMode = "setup";
+      titleEl.textContent = "🆕 Tạo mật khẩu cá nhân";
+      descEl.textContent = "Thiết lập mật khẩu riêng để bảo vệ sổ thu chi trên trình duyệt/thiết bị này.";
+      confirmGroup.style.display = "block";
+      submitBtn.textContent = "💾 Lưu mật khẩu & Mở sổ";
+      subActions.style.display = "none";
+      cancelResetBtn.style.display = "none";
+    } else if (lockMode === "change") {
+      titleEl.textContent = "🔑 Đặt lại mật khẩu cá nhân mới";
+      descEl.textContent = "Nhập mật khẩu mới (tối thiểu 4 ký tự) và xác nhận lại.";
+      confirmGroup.style.display = "block";
+      submitBtn.textContent = "✅ Cập nhật mật khẩu mới";
+      subActions.style.display = "none";
+      cancelResetBtn.style.display = "inline-flex";
+    } else {
+      lockMode = "login";
+      titleEl.textContent = "🔐 Đăng nhập Sổ Thu Chi";
+      descEl.textContent = "Nhập mật khẩu cá nhân để truy cập dữ liệu thu chi.";
+      confirmGroup.style.display = "none";
+      submitBtn.textContent = "🔓 Mở khóa sổ thu chi";
+      subActions.style.display = "flex";
+      cancelResetBtn.style.display = "none";
+    }
+
+    overlay.style.display = "flex";
+    setTimeout(() => passInp.focus(), 60);
+  }
+
+  function unlockScreen(msg) {
+    overlay.style.display = "none";
+    if (msg && typeof showToast === "function") showToast(msg);
+  }
+
+  submitBtn.addEventListener("click", async () => {
+    const p1 = passInp.value;
+    errEl.textContent = "";
+
+    if (!p1 || p1.trim().length < 4) {
+      errEl.textContent = "Mật khẩu phải có ít nhất 4 ký tự.";
+      passInp.focus();
+      return;
+    }
+
+    if (lockMode === "setup" || lockMode === "change") {
+      const p2 = confirmInp.value;
+      if (p1 !== p2) {
+        errEl.textContent = "Mật khẩu xác nhận chưa khớp.";
+        confirmInp.focus();
+        return;
+      }
+      const hashed = await sha256Hex(p1);
+      localStorage.setItem(PASS_HASH_KEY, hashed);
+      unlockScreen(lockMode === "setup" ? "Đã tạo mật khẩu cá nhân." : "Đã đổi mật khẩu cá nhân thành công.");
+      return;
+    }
+
+    const savedHash = localStorage.getItem(PASS_HASH_KEY);
+    const inputHash = await sha256Hex(p1);
+    if (inputHash === savedHash) {
+      unlockScreen("Đã mở khóa sổ thu chi.");
+    } else {
+      errEl.textContent = "Mật khẩu chưa đúng, vui lòng thử lại.";
+      passInp.select();
+    }
+  });
+
+  switchResetBtn.addEventListener("click", () => {
+    lockMode = "change";
+    applyLockUI();
+  });
+
+  cancelResetBtn.addEventListener("click", () => {
+    lockMode = "login";
+    applyLockUI();
+  });
+
+  forgotBtn.addEventListener("click", () => {
+    if (!confirm("Xóa mật khẩu hiện tại để tạo mật khẩu mới? (Dữ liệu thu chi vẫn được giữ nguyên)")) return;
+    localStorage.removeItem(PASS_HASH_KEY);
+    lockMode = "setup";
+    applyLockUI();
+  });
+
+  document.getElementById("lockNowBtn")?.addEventListener("click", () => {
+    lockMode = "login";
+    applyLockUI();
+  });
+
+  document.getElementById("changePassTopBtn")?.addEventListener("click", () => {
+    lockMode = "change";
+    applyLockUI();
+  });
+
+  [passInp, confirmInp].forEach(inp => {
+    inp.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitBtn.click();
+      }
+    });
+  });
+
+  applyLockUI();
+})();
 </script>
 </body>
 </html>
