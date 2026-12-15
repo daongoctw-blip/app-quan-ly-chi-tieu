@@ -1011,6 +1011,7 @@
   <div class="utility-actions">
     <span id="currentUserBadge" class="user-badge">Khách cục bộ</span>
     <button id="openAuthTopBtn" type="button" class="u-btn" style="border-color:#7dd3fc; color:#0284c7; font-weight:700;">👤 Đăng nhập / Đăng ký</button>
+    <button id="openFirebaseCfgBtn" type="button" class="u-btn" style="border-color:#86efac; color:#15803d; font-weight:700;">🔥 Cấu hình Firebase</button>
     <button id="lockNowBtn" type="button" class="u-btn">🔒 Khóa sổ</button>
     <button id="changePassTopBtn" type="button" class="u-btn">🔑 Đổi mật khẩu</button>
     <button id="exportCsvBtn" type="button" class="u-btn">⬇ CSV</button>
@@ -1296,6 +1297,28 @@
   </div>
 </div>
 
+<!-- MODAL CẤU HÌNH FIREBASE -->
+<div id="firebaseConfigModal" class="modal-backdrop" style="z-index:220;">
+  <div class="edit-cat-box" style="max-width:460px;">
+    <div style="font-size:17px; font-weight:800; color:#0f172a; margin-bottom:6px;">🔥 Kết nối Firebase</div>
+    <p style="font-size:12px; color:#64748b; line-height:1.45; margin-bottom:12px;">
+      Dán đối tượng <code>firebaseConfig</code> (hoặc chuỗi JSON cấu hình từ Firebase Console → Project settings → Your apps) để bật đăng nhập Gmail/Google và đồng bộ Firestore.
+    </p>
+    <div class="form-group">
+      <label class="form-label" for="firebaseConfigTextarea">Firebase Config (JSON hoặc object JS)</label>
+      <textarea id="firebaseConfigTextarea" rows="7" class="form-control" style="font-family:monospace; font-size:12px;" placeholder='{\n  "apiKey": "...",\n  "authDomain": "...firebaseapp.com",\n  "projectId": "...",\n  "storageBucket": "...",\n  "messagingSenderId": "...",\n  "appId": "..."\n}'></textarea>
+    </div>
+    <div id="firebaseCfgStatusText" style="font-size:12px; color:#0284c7; font-weight:600; margin-bottom:8px;"></div>
+    <div class="confirm-actions" style="justify-content:space-between;">
+      <button id="clearFirebaseCfgBtn" type="button" class="btn-cancel-soft" style="color:var(--expense);">Xóa cấu hình</button>
+      <div style="display:flex; gap:8px;">
+        <button id="cancelFirebaseCfgBtn" type="button" class="btn-cancel-soft">Đóng</button>
+        <button id="saveFirebaseCfgBtn" type="button" class="save-big-btn ready" style="width:auto; padding:9px 16px; font-size:13px;">Lưu &amp; Kết nối</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
 
 <script type="module">
@@ -1306,6 +1329,7 @@
     signInWithPopup,
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
+    sendEmailVerification,
     sendPasswordResetEmail,
     signOut,
     onAuthStateChanged
@@ -1327,7 +1351,7 @@
   const ACCOUNTS_KEY = 'so_thu_chi_local_accounts_v1';
   const AUTH_KEY = 'so_thu_chi_local_auth_hash_v1';
   const SESSION_KEY = 'so_thu_chi_session_unlocked_v1';
-
+  const FIREBASE_CFG_KEY = 'so_thu_chi_firebase_config_v1';
   let firebaseAuth = null;
   let firestoreDb = null;
   let currentFirebaseUser = null;
@@ -1417,26 +1441,11 @@
     }
   }
 
-  function saveLocalAccounts(acc) {
-    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(acc));
-  }
-
-  function saveState(syncCloud = true) {
-    const payload = {
-      categories: state.categories,
-      transactions: state.transactions
-    };
-    localStorage.setItem(getCurrentStorageKey(), JSON.stringify(payload));
-
-    if (syncCloud && firestoreDb && currentFirebaseUser?.uid) {
-      const ref = doc(firestoreDb, 'users', currentFirebaseUser.uid, 'expenseBook', 'main');
-      setDoc(ref, {
-        ...payload,
-        updatedAt: Date.now(),
-        email: currentFirebaseUser.email || ''
-      }, { merge: true }).catch((err) => {
-        console.warn('Không thể đồng bộ lên Firestore:', err);
-      });
+  function saveLocalAccounts(accounts) {
+    try {
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts || {}));
+    } catch (e) {
+      console.warn('Không lưu được tài khoản cục bộ:', e);
     }
   }
 
@@ -1458,38 +1467,131 @@
     state.transactions = [];
   }
 
+  function saveState(syncCloud = false) {
+    try {
+      const payload = {
+        categories: state.categories,
+        transactions: state.transactions,
+        updatedAt: Date.now()
+      };
+      localStorage.setItem(getCurrentStorageKey(), JSON.stringify(payload));
+      if (syncCloud && firestoreDb && currentFirebaseUser?.uid) {
+        const ref = doc(firestoreDb, 'users', currentFirebaseUser.uid, 'expenseBook', 'main');
+        setDoc(ref, payload, { merge: true }).catch((err) => {
+          console.warn('Lỗi đồng bộ Firestore:', err);
+        });
+      }
+    } catch (e) {
+      console.warn('Lỗi lưu dữ liệu:', e);
+    }
+  }
+
   function bindCloudSnapshot(uid) {
+    if (!firestoreDb || !uid) return;
     if (unsubscribeCloudDoc) {
       unsubscribeCloudDoc();
       unsubscribeCloudDoc = null;
     }
-    if (!firestoreDb || !uid) return;
-
     const ref = doc(firestoreDb, 'users', uid, 'expenseBook', 'main');
     unsubscribeCloudDoc = onSnapshot(ref, (snap) => {
       if (!snap.exists()) return;
-      const data = snap.data();
+      const data = snap.data() || {};
       if (Array.isArray(data.categories) && data.categories.length) {
         state.categories = data.categories;
       }
       if (Array.isArray(data.transactions)) {
         state.transactions = data.transactions;
       }
-      localStorage.setItem(getCurrentStorageKey(), JSON.stringify({
-        categories: state.categories,
-        transactions: state.transactions
-      }));
+      try {
+        localStorage.setItem(getCurrentStorageKey(), JSON.stringify({
+          categories: state.categories,
+          transactions: state.transactions,
+          updatedAt: data.updatedAt || Date.now()
+        }));
+      } catch {}
       refreshAll();
     }, (err) => {
-      console.warn('Lỗi lắng nghe dữ liệu đám mây:', err);
+      console.warn('Lỗi lắng nghe Firestore:', err);
     });
+  }
+
+  function parseFirebaseConfigInput(rawText) {
+    const trimmed = (rawText || '').trim();
+    if (!trimmed) return null;
+
+    // Cho phép dán trực tiếp đoạn "const firebaseConfig = { ... };" hoặc "{ apiKey: '...' }"
+    let cleaned = trimmed
+      .replace(/^(?:export\s+)?(?:const|let|var)\s+firebaseConfig\s*=\s*/i, '')
+      .replace(/;\s*$/, '');
+
+    try {
+      const parsedJson = JSON.parse(cleaned);
+      if (parsedJson && typeof parsedJson === 'object' && parsedJson.apiKey) {
+        return parsedJson;
+      }
+    } catch {
+      // Thử chuẩn hóa cú pháp JS object sang JSON hợp lệ
+    }
+
+    const jsonLike = cleaned
+      .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+      .replace(/'([^']*)'/g, '"$1"')
+      .replace(/,\s*([}\]])/g, '$1');
+
+    const obj = JSON.parse(jsonLike);
+    if (!obj || typeof obj !== 'object' || !obj.apiKey) {
+      throw new Error('Thiếu trường apiKey trong cấu hình Firebase.');
+    }
+    return obj;
+  }
+
+  function getSavedFirebaseConfig() {
+    if (typeof window.__firebase_config !== 'undefined' && window.__firebase_config) {
+      return typeof window.__firebase_config === 'string'
+        ? parseFirebaseConfigInput(window.__firebase_config)
+        : window.__firebase_config;
+    }
+    if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+      return typeof __firebase_config === 'string'
+        ? parseFirebaseConfigInput(__firebase_config)
+        : __firebase_config;
+    }
+    try {
+      const saved = localStorage.getItem(FIREBASE_CFG_KEY);
+      if (saved) return parseFirebaseConfigInput(saved);
+    } catch {
+      return null;
+    }
+    return null;
+  }
+
+  function openFirebaseConfigModal() {
+    const ta = document.getElementById('firebaseConfigTextarea');
+    const st = document.getElementById('firebaseCfgStatusText');
+    const currentRaw = localStorage.getItem(FIREBASE_CFG_KEY) || '';
+    if (ta) {
+      ta.value = currentRaw || JSON.stringify({
+        apiKey: '',
+        authDomain: '',
+        projectId: '',
+        storageBucket: '',
+        messagingSenderId: '',
+        appId: ''
+      }, null, 2);
+    }
+    if (st) {
+      st.textContent = firestoreDb
+        ? `Đang kết nối: ${firestoreDb.app.options.projectId || 'Firebase Project'}`
+        : 'Chưa kết nối Firebase.';
+    }
+    document.getElementById('firebaseConfigModal')?.classList.add('show');
   }
 
   function initFirebaseOptional() {
     try {
-      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-        const cfg = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-        const app = initializeApp(cfg);
+      const cfg = getSavedFirebaseConfig();
+      if (cfg && cfg.apiKey) {
+        const app = initializeApp(cfg, 'soThuChiMainApp');
         firebaseAuth = getAuth(app);
         firestoreDb = getFirestore(app);
 
@@ -1509,6 +1611,7 @@
             }
           }
         });
+        showToast(`Đã kết nối Firebase (${cfg.projectId || 'OK'})`);
       }
     } catch (e) {
       console.warn('Firebase chưa cấu hình trên môi trường này, dùng chế độ cục bộ:', e);
@@ -1704,14 +1807,30 @@
       }
       if (firebaseAuth) {
         try {
-          await createUserWithEmailAndPassword(firebaseAuth, email, pass);
-          showToast('Đăng ký tài khoản thành công!');
+          const cred = await createUserWithEmailAndPassword(firebaseAuth, email, pass);
+          if (cred?.user) {
+            try {
+              await sendEmailVerification(cred.user);
+              showToast(`Đăng ký thành công! Đã gửi email xác nhận tới ${email} (nhớ kiểm tra cả mục Spam).`);
+            } catch (verifyErr) {
+              console.warn('Không gửi được email xác nhận:', verifyErr);
+              showToast('Đăng ký thành công, nhưng chưa gửi được email xác nhận.');
+            }
+          } else {
+            showToast('Đăng ký tài khoản thành công!');
+          }
           return;
         } catch (err) {
           if (err?.code === 'auth/email-already-in-use') {
             errEl.textContent = 'Email này đã được đăng ký. Hãy chuyển sang tab Đăng nhập.';
             return;
           }
+          if (err?.code === 'auth/weak-password') {
+            errEl.textContent = 'Mật khẩu Firebase cần tối thiểu 6 ký tự.';
+            return;
+          }
+          errEl.textContent = err?.message || 'Không thể đăng ký tài khoản trên Firebase.';
+          return;
         }
       }
       const accounts = loadLocalAccounts();
@@ -1721,7 +1840,7 @@
       sessionStorage.setItem(SESSION_KEY, '1');
       document.getElementById('authLockScreen').classList.remove('show');
       updateUserBadge();
-      showToast(`Đã đăng ký tài khoản ${email}`);
+      showToast(`Đã đăng ký tài khoản trên máy: ${email}`);
       return;
     }
 
@@ -2493,6 +2612,33 @@
 
     // Auth & Quên mật khẩu
     on('openAuthTopBtn', 'click', () => openAuthLock('login'));
+    on('openFirebaseCfgBtn', 'click', openFirebaseConfigModal);
+    on('cancelFirebaseCfgBtn', 'click', () => document.getElementById('firebaseConfigModal')?.classList.remove('show'));
+    on('clearFirebaseCfgBtn', 'click', () => {
+      localStorage.removeItem(FIREBASE_CFG_KEY);
+      firebaseAuth = null;
+      firestoreDb = null;
+      currentFirebaseUser = null;
+      document.getElementById('firebaseConfigModal')?.classList.remove('show');
+      updateUserBadge();
+      showToast('Đã xóa cấu hình Firebase');
+    });
+    on('saveFirebaseCfgBtn', 'click', () => {
+      const ta = document.getElementById('firebaseConfigTextarea');
+      const st = document.getElementById('firebaseCfgStatusText');
+      try {
+        const cfg = parseFirebaseConfigInput(ta?.value || '');
+        if (!cfg || !cfg.apiKey) {
+          if (st) st.textContent = 'Vui lòng nhập cấu hình Firebase hợp lệ có apiKey.';
+          return;
+        }
+        localStorage.setItem(FIREBASE_CFG_KEY, JSON.stringify(cfg, null, 2));
+        document.getElementById('firebaseConfigModal')?.classList.remove('show');
+        initFirebaseOptional();
+      } catch (err) {
+        if (st) st.textContent = err?.message || 'Cấu hình Firebase không hợp lệ.';
+      }
+    });
     on('tabModeLogin', 'click', () => renderAuthScreen('login'));
     on('tabModeRegister', 'click', () => renderAuthScreen('register'));
     on('googleSignInBtn', 'click', handleGoogleGmailLogin);
