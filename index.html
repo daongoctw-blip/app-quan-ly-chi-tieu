@@ -1010,6 +1010,7 @@
   </div>
   <div class="utility-actions">
     <span id="currentUserBadge" class="user-badge">Khách cục bộ</span>
+    <button id="openAuthTopBtn" type="button" class="u-btn" style="border-color:#7dd3fc; color:#0284c7; font-weight:700;">👤 Đăng nhập / Đăng ký</button>
     <button id="lockNowBtn" type="button" class="u-btn">🔒 Khóa sổ</button>
     <button id="changePassTopBtn" type="button" class="u-btn">🔑 Đổi mật khẩu</button>
     <button id="exportCsvBtn" type="button" class="u-btn">⬇ CSV</button>
@@ -2491,6 +2492,7 @@
     };
 
     // Auth & Quên mật khẩu
+    on('openAuthTopBtn', 'click', () => openAuthLock('login'));
     on('tabModeLogin', 'click', () => renderAuthScreen('login'));
     on('tabModeRegister', 'click', () => renderAuthScreen('register'));
     on('googleSignInBtn', 'click', handleGoogleGmailLogin);
@@ -2637,12 +2639,20 @@
     updateUserBadge();
   }
 
+  function checkInitialAuthScreen() {
+    const unlocked = sessionStorage.getItem(SESSION_KEY) === '1';
+    if (!currentFirebaseUser && !unlocked) {
+      openAuthLock('login');
+    }
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
     setDefaultDateTime();
     loadStateFromStorage();
     bindEvents();
     syncTypeVisuals();
     refreshAll();
+    checkInitialAuthScreen();
     initFirebaseOptional();
   });
 </script>
