@@ -1546,26 +1546,18 @@
   }
 
   function getSavedFirebaseConfig() {
-    if (typeof window.__firebase_config !== 'undefined' && window.__firebase_config) {
-      return typeof window.__firebase_config === 'string'
-        ? parseFirebaseConfigInput(window.__firebase_config)
-        : window.__firebase_config;
-    }
-    if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-      return typeof __firebase_config === 'string'
-        ? parseFirebaseConfigInput(__firebase_config)
-        : __firebase_config;
-    }
-    try {
-      const saved = localStorage.getItem(FIREBASE_CFG_KEY);
-      if (saved) return parseFirebaseConfigInput(saved);
-    } catch {
-      return null;
-    }
-    return null;
-  }
+  return {
+    apiKey: "AIzaSyBUaqaNBsKoVZFhuP6mJtB3slQ8hEDCrXk",
+    authDomain: "quanlynoibo-770da.firebaseapp.com",
+    projectId: "quanlynoibo-770da",
+    storageBucket: "quanlynoibo-770da.firebasestorage.app",
+    messagingSenderId: "118197331243",
+    appId: "1:118197331243:web:5f6a3aa737be530d4e516e",
+      measurementId: "G-XTF6F21MT4"
+  };
+}
 
-  function openFirebaseConfigModal() {
+function openFirebaseConfigModal() {
     const ta = document.getElementById('firebaseConfigTextarea');
     const st = document.getElementById('firebaseCfgStatusText');
     const currentRaw = localStorage.getItem(FIREBASE_CFG_KEY) || '';
