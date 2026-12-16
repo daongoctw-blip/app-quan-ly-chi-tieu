@@ -2112,47 +2112,60 @@ function initFirebase() {
 
 /* ===== ĐĂNG NHẬP GOOGLE ===== */
 
+/* ===== ĐĂNG NHẬP GOOGLE TRÊN PC VÀ MOBILE ===== */
+
 async function handleGoogleLogin() {
+
+  const errorEl = $("lockError");
+  const button = $("googleSignInBtn");
+
+  errorEl.textContent = "";
+
   if (!firebaseAuth) {
-    $("lockError").textContent =
-      "Firebase chưa được kết nối.";
+    errorEl.textContent = "Firebase chưa được kết nối.";
     return;
   }
 
-  const button = $("googleSignInBtn");
   button.disabled = true;
-
-  $("lockError").textContent = "";
+  button.textContent = "⏳ Đang đăng nhập Google...";
 
   try {
+
     const provider = new GoogleAuthProvider();
 
     provider.setCustomParameters({
       prompt: "select_account"
     });
 
-    const isIOS = /iPhone|iPad|iPod/i.test(
-      navigator.userAgent
+    // Dùng popup cho cả máy tính và điện thoại
+    const result = await signInWithPopup(
+      firebaseAuth,
+      provider
     );
 
-    if (isIOS) {
-      await signInWithRedirect(firebaseAuth, provider);
-    } else {
-      try {
-        await signInWithPopup(firebaseAuth, provider);
-      } catch (error) {
-        if (error.code === "auth/popup-blocked") {
-          await signInWithRedirect(firebaseAuth, provider);
-        } else {
-          throw error;
-        }
-      }
+    if (!result.user) {
+      throw new Error("Không nhận được thông tin tài khoản Google.");
     }
 
+    // Đồng bộ tài khoản và mở giao diện
+    await connectCloudUser(result.user);
+
+    $("authLockScreen").classList.remove("show");
+
+    showToast("Đăng nhập Google thành công!");
+
   } catch (error) {
-    $("lockError").textContent = firebaseError(error);
+
+    console.error("Google Login Error:", error);
+
+    errorEl.textContent = firebaseError(error);
+
   } finally {
+
     button.disabled = false;
+
+    button.textContent = "🌐 Tiếp tục bằng Google";
+
   }
 }
 
