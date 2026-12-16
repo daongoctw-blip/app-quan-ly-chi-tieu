@@ -4,6 +4,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <meta name="theme-color" content="#0ea5e9">
+  <!-- CẤU HÌNH ỨNG DỤNG ANDROID PWA -->
+
+<link rel="manifest" href="./manifest.json">
+
+<link rel="icon"
+      type="image/png"
+      sizes="192x192"
+      href="./icon_192.png">
+
+<link rel="apple-touch-icon"
+      href="./icon_192.png">
+
+<meta name="mobile-web-app-capable"
+      content="yes">
+
+<meta name="apple-mobile-web-app-capable"
+      content="yes">
+
+<meta name="apple-mobile-web-app-status-bar-style"
+      content="default">
 <title>Sổ Thu Chi Cá Nhân</title>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
@@ -5286,6 +5306,20 @@ function initialize() {
 
 initialize();
 
+/* ===== KÍCH HOẠT PWA ===== */
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker
+      .register("./sw.js", { scope: "./" })
+      .then(reg => {
+        console.log("✅ PWA hoạt động:", reg.scope);
+      })
+      .catch(err => {
+        console.error("Lỗi PWA:", err);
+      });
+  });
+}
 </script>
 </body>
 </html>
