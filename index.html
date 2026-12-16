@@ -3519,31 +3519,68 @@ function bindAdvancedReportEvents() {
 }
 /* ===== CHUYỂN GIAO DIỆN ===== */
 
+/* ===== CHUYỂN GIAO DIỆN ĐỘC LẬP ===== */
+
 function switchView(view) {
+
   activeView = view;
 
-  document.querySelectorAll(".mode-btn")
-    .forEach(button => {
-      button.classList.toggle(
-        "active",
-        button.dataset.view === view
-      );
-    });
+  const appShell = document.querySelector(".app-shell");
+  const entryPanel = document.querySelector(".entry-phone-card");
 
-  $("view-history").style.display =
-    view === "history" ? "" : "none";
+  // Cập nhật nút tab
+  document.querySelectorAll(".mode-btn").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.view === view
+    );
+  });
 
-  $("view-report").style.display =
-    view === "report" ? "" : "none";
+  // Ẩn tất cả nội dung trước
+  $("view-history").style.display = "none";
+  $("view-report").style.display = "none";
+  $("view-categories").style.display = "none";
 
-  $("view-categories").style.display =
-    view === "categories" ? "" : "none";
+  if (view === "history") {
 
-  if (view === "report") {
+    // Hiện lại giao diện ghi chép Thu/Chi
+    entryPanel.style.display = "";
+    appShell.style.gridTemplateColumns = "";
+
+    $("view-history").style.display = "";
+
+  } else if (view === "report") {
+
+    // Ẩn giao diện ghi chép Thu/Chi
+    entryPanel.style.display = "none";
+
+    // Báo cáo chiếm toàn bộ chiều ngang
+    appShell.style.gridTemplateColumns = "minmax(0, 1fr)";
+
+    $("view-report").style.display = "";
+
+    // Cập nhật báo cáo nâng cao
     renderReportChart();
-  }
-}
 
+  } else if (view === "categories") {
+
+    // Ẩn giao diện ghi chép Thu/Chi
+    entryPanel.style.display = "none";
+
+    // Quản lý hạng mục chiếm toàn bộ chiều ngang
+    appShell.style.gridTemplateColumns = "minmax(0, 1fr)";
+
+    $("view-categories").style.display = "";
+
+    renderManageCategories();
+  }
+
+  // Đưa màn hình về đầu trang
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
 /* ===== XUẤT FILE ===== */
 
 function downloadFile(filename, content, mime) {
