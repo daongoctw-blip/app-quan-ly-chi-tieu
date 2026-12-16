@@ -749,7 +749,163 @@ th {
   }
 }
 
-</style>
+/* ===== BÁO CÁO NÂNG CAO ===== */
+
+.report-filter-box {
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.report-date-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.report-section-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #1e293b;
+  margin: 22px 0 12px;
+}
+
+.report-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.report-summary-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.report-summary-card span {
+  display: block;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.report-summary-card strong {
+  display: block;
+  font-size: 19px;
+  margin-top: 7px;
+  overflow-wrap: anywhere;
+}
+
+.report-chart-box {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 15px;
+  margin-bottom: 18px;
+}
+
+.report-pie-wrap {
+  width: 100%;
+  max-width: 360px;
+  height: 300px;
+  margin: 0 auto 20px;
+  position: relative;
+}
+
+.report-description {
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 12px;
+}
+
+.report-breakdown-box {
+  background: #f8fafc;
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.report-category-row {
+  padding: 12px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.report-category-row:last-child {
+  border-bottom: none;
+}
+
+.report-category-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12px;
+}
+
+.report-category-heading strong {
+  text-align: right;
+}
+
+.report-progress {
+  width: 100%;
+  height: 9px;
+  background: #e2e8f0;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.report-progress-fill {
+  height: 100%;
+  border-radius: 20px;
+}
+
+.report-detail-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.report-detail-tab {
+  padding: 8px 13px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.report-detail-tab.active {
+  background: #0ea5e9;
+  color: white;
+  border-color: #0ea5e9;
+}
+
+@media (max-width: 600px) {
+  .report-date-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .report-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .report-summary-card {
+    padding: 10px;
+  }
+
+  .report-summary-card strong {
+    font-size: 15px;
+  }
+
+  .report-chart-box {
+    padding: 10px;
+  }
+}</style>
 </head>
 
 <body>
@@ -1170,28 +1326,208 @@ th {
 
     <!-- BIỂU ĐỒ -->
 
-    <div id="view-report"
-         class="panel-card"
-         style="display:none;">
+   <!-- ===== BÁO CÁO THU CHI NÂNG CAO ===== -->
 
-      <div class="panel-title">
+<div id="view-report" class="panel-card" style="display:none;">
 
-        <span>Biểu đồ Thu - Chi</span>
+  <div class="panel-title">
+    <span>📊 Báo cáo Thu - Chi chi tiết</span>
+  </div>
 
-        <select id="reportGran" class="f-ctrl">
-          <option value="month">Theo tháng</option>
-          <option value="quarter">Theo quý</option>
-          <option value="year">Theo năm</option>
-          <option value="day">Theo ngày</option>
-        </select>
+  <!-- BỘ LỌC THỜI GIAN -->
 
+  <div class="report-filter-box">
+
+    <label class="form-label">
+      Chọn khoảng thời gian báo cáo
+    </label>
+
+    <select id="reportPeriod" class="f-ctrl">
+      <option value="month">Theo tháng</option>
+      <option value="day">Theo ngày</option>
+      <option value="quarter">Theo quý</option>
+      <option value="year">Theo năm</option>
+      <option value="range">Từ ngày đến ngày</option>
+      <option value="all">Tất cả thời gian</option>
+    </select>
+
+    <div id="reportDateControls" class="report-date-grid">
+
+      <div id="reportYearBox">
+        <label class="form-label">Năm</label>
+        <select id="reportYear" class="f-ctrl"></select>
       </div>
 
-      <div style="height:300px;">
-        <canvas id="mainReportChart"></canvas>
+      <div id="reportMonthBox">
+        <label class="form-label">Tháng</label>
+        <select id="reportMonth" class="f-ctrl">
+          <option value="1">Tháng 1</option>
+          <option value="2">Tháng 2</option>
+          <option value="3">Tháng 3</option>
+          <option value="4">Tháng 4</option>
+          <option value="5">Tháng 5</option>
+          <option value="6">Tháng 6</option>
+          <option value="7">Tháng 7</option>
+          <option value="8">Tháng 8</option>
+          <option value="9">Tháng 9</option>
+          <option value="10">Tháng 10</option>
+          <option value="11">Tháng 11</option>
+          <option value="12">Tháng 12</option>
+        </select>
+      </div>
+
+      <div id="reportQuarterBox" style="display:none;">
+        <label class="form-label">Quý</label>
+        <select id="reportQuarter" class="f-ctrl">
+          <option value="1">Quý 1</option>
+          <option value="2">Quý 2</option>
+          <option value="3">Quý 3</option>
+          <option value="4">Quý 4</option>
+        </select>
+      </div>
+
+      <div id="reportDayBox" style="display:none;">
+        <label class="form-label">Ngày</label>
+        <input id="reportDay" type="date" class="f-ctrl">
+      </div>
+
+      <div id="reportFromBox" style="display:none;">
+        <label class="form-label">Từ ngày</label>
+        <input id="reportFrom" type="date" class="f-ctrl">
+      </div>
+
+      <div id="reportToBox" style="display:none;">
+        <label class="form-label">Đến ngày</label>
+        <input id="reportTo" type="date" class="f-ctrl">
       </div>
 
     </div>
+
+    <button id="applyReportFilter"
+            type="button"
+            class="save-big-btn ready"
+            style="margin-top:12px;">
+      🔍 Xem báo cáo
+    </button>
+
+  </div>
+
+  <!-- TỔNG QUAN -->
+
+  <h3 class="report-section-title">💰 Tổng quan tài chính</h3>
+
+  <div class="report-summary-grid">
+
+    <div class="report-summary-card">
+      <span>Tổng thu</span>
+      <strong id="reportTotalIncome" class="txt-inc">0 đ</strong>
+    </div>
+
+    <div class="report-summary-card">
+      <span>Tổng chi</span>
+      <strong id="reportTotalExpense" class="txt-exp">0 đ</strong>
+    </div>
+
+    <div class="report-summary-card">
+      <span>Chênh lệch thu - chi</span>
+      <strong id="reportBalance">0 đ</strong>
+    </div>
+
+    <div class="report-summary-card">
+      <span>Số giao dịch</span>
+      <strong id="reportTransactionCount">0</strong>
+    </div>
+
+  </div>
+
+  <!-- BIỂU ĐỒ CỘT -->
+
+  <h3 class="report-section-title">
+    📈 Biểu đồ so sánh Thu - Chi
+  </h3>
+
+  <div class="report-chart-box">
+    <div style="height:300px;position:relative;">
+      <canvas id="mainReportChart"></canvas>
+    </div>
+  </div>
+
+  <!-- BIỂU ĐỒ TRÒN -->
+
+  <h3 class="report-section-title">
+    🍩 Phân loại chi tiêu
+  </h3>
+
+  <p class="report-description">
+    Tỷ lệ phần trăm số tiền đã chi theo từng nhóm hạng mục.
+  </p>
+
+  <div class="report-chart-box">
+
+    <div class="report-pie-wrap">
+      <canvas id="expensePieChart"></canvas>
+    </div>
+
+    <div id="expenseCategoryBreakdown"></div>
+
+  </div>
+
+  <!-- PHÂN LOẠI THU NHẬP -->
+
+  <h3 class="report-section-title">
+    💵 Chi tiết nguồn thu
+  </h3>
+
+  <div id="incomeCategoryBreakdown"
+       class="report-breakdown-box">
+  </div>
+
+  <!-- DANH SÁCH GIAO DỊCH -->
+
+  <h3 class="report-section-title">
+    📋 Giao dịch trong kỳ
+  </h3>
+
+  <div class="report-detail-tabs">
+
+    <button type="button"
+            class="report-detail-tab active"
+            data-report-type="all">
+      Tất cả
+    </button>
+
+    <button type="button"
+            class="report-detail-tab"
+            data-report-type="income">
+      Thu tiền
+    </button>
+
+    <button type="button"
+            class="report-detail-tab"
+            data-report-type="expense">
+      Chi tiền
+    </button>
+
+  </div>
+
+  <div class="table-wrap">
+
+    <table>
+      <thead>
+        <tr>
+          <th>Ngày</th>
+          <th>Hạng mục</th>
+          <th>Diễn giải</th>
+          <th>Số tiền</th>
+        </tr>
+      </thead>
+
+      <tbody id="reportDetailBody"></tbody>
+    </table>
+
+  </div>
+
+</div>
 
     <!-- QUẢN LÝ HẠNG MỤC -->
 
@@ -2564,32 +2900,256 @@ function renderHistory() {
 
 /* ===== BIỂU ĐỒ ===== */
 
-function renderReportChart() {
-  if (typeof Chart === "undefined") {
-    return;
-  }
+/* ==========================================
+   BÁO CÁO THU CHI CHI TIẾT
+========================================== */
 
-  const granularity = $("reportGran").value;
-  const buckets = new Map();
+let expensePieChart = null;
+let reportDetailType = "all";
+let reportFilteredData = [];
+
+const REPORT_COLORS = [
+  "#0ea5e9",
+  "#10b981",
+  "#f59e0b",
+  "#ef4444",
+  "#8b5cf6",
+  "#ec4899",
+  "#14b8a6",
+  "#6366f1",
+  "#84cc16",
+  "#f97316",
+  "#64748b"
+];
+
+/* ===== KHỞI TẠO BỘ LỌC ===== */
+
+function initReportFilters() {
+  const yearSelect = $("reportYear");
+
+  const currentYear = new Date().getFullYear();
+
+  const years = new Set([
+    currentYear,
+    currentYear - 1,
+    currentYear + 1
+  ]);
 
   state.transactions.forEach(tx => {
-    const date = tx.date || "";
-    if (!date) return;
+    const year = Number((tx.date || "").slice(0, 4));
+
+    if (year > 0) {
+      years.add(year);
+    }
+  });
+
+  const previousYear = yearSelect.value;
+
+  yearSelect.innerHTML = [...years]
+    .sort((a, b) => b - a)
+    .map(year => `
+      <option value="${year}">
+        Năm ${year}
+      </option>
+    `).join("");
+
+  yearSelect.value =
+    previousYear && years.has(Number(previousYear))
+      ? previousYear
+      : String(currentYear);
+
+  if (!$("reportDay").value) {
+    $("reportDay").value = localDate();
+  }
+
+  if (!$("reportFrom").value) {
+    const now = new Date();
+
+    $("reportFrom").value = [
+      now.getFullYear(),
+      String(now.getMonth() + 1).padStart(2, "0"),
+      "01"
+    ].join("-");
+  }
+
+  if (!$("reportTo").value) {
+    $("reportTo").value = localDate();
+  }
+
+  if (!$("reportMonth").dataset.initialized) {
+    $("reportMonth").value =
+      String(new Date().getMonth() + 1);
+
+    $("reportQuarter").value =
+      String(Math.ceil((new Date().getMonth() + 1) / 3));
+
+    $("reportMonth").dataset.initialized = "1";
+  }
+
+  updateReportDateControls();
+}
+
+/* ===== HIỂN THỊ Ô CHỌN THỜI GIAN ===== */
+
+function updateReportDateControls() {
+  const period = $("reportPeriod").value;
+
+  const visible = {
+    day: ["reportDayBox"],
+    month: ["reportYearBox", "reportMonthBox"],
+    quarter: ["reportYearBox", "reportQuarterBox"],
+    year: ["reportYearBox"],
+    range: ["reportFromBox", "reportToBox"],
+    all: []
+  };
+
+  [
+    "reportYearBox",
+    "reportMonthBox",
+    "reportQuarterBox",
+    "reportDayBox",
+    "reportFromBox",
+    "reportToBox"
+  ].forEach(id => {
+    $(id).style.display =
+      visible[period].includes(id) ? "" : "none";
+  });
+}
+
+/* ===== LẤY DỮ LIỆU THEO THỜI GIAN ===== */
+
+function getReportTransactions() {
+  const period = $("reportPeriod").value;
+
+  const year = Number($("reportYear").value);
+  const month = Number($("reportMonth").value);
+  const quarter = Number($("reportQuarter").value);
+
+  const day = $("reportDay").value;
+  const from = $("reportFrom").value;
+  const to = $("reportTo").value;
+
+  if (period === "range" && from && to && from > to) {
+    showToast("Ngày bắt đầu không được lớn hơn ngày kết thúc");
+    return null;
+  }
+
+  return state.transactions.filter(tx => {
+    if (!tx.date) return false;
+
+    const txYear = Number(tx.date.slice(0, 4));
+    const txMonth = Number(tx.date.slice(5, 7));
+
+    switch (period) {
+      case "day":
+        return tx.date === day;
+
+      case "month":
+        return txYear === year && txMonth === month;
+
+      case "quarter":
+        return txYear === year &&
+          Math.ceil(txMonth / 3) === quarter;
+
+      case "year":
+        return txYear === year;
+
+      case "range":
+        return (!from || tx.date >= from) &&
+               (!to || tx.date <= to);
+
+      case "all":
+        return true;
+
+      default:
+        return true;
+    }
+  });
+}
+
+/* ===== NHÓM DỮ LIỆU THEO HẠNG MỤC ===== */
+
+function groupReportCategories(transactions, type) {
+  const groups = new Map();
+
+  transactions
+    .filter(tx => tx.type === type)
+    .forEach(tx => {
+      const cat = state.categories.find(
+        c => c.id === tx.catId
+      );
+
+      const groupName =
+        cat?.group ||
+        (type === "income" ? "Thu nhập khác" : "Khác");
+
+      const amount = Number(tx.amount || 0);
+
+      groups.set(
+        groupName,
+        (groups.get(groupName) || 0) + amount
+      );
+    });
+
+  return [...groups.entries()]
+    .map(([name, amount]) => ({
+      name,
+      amount
+    }))
+    .sort((a, b) => b.amount - a.amount);
+}
+
+/* ===== TỔNG QUAN ===== */
+
+function renderReportSummary(transactions) {
+  let income = 0;
+  let expense = 0;
+
+  transactions.forEach(tx => {
+    const amount = Number(tx.amount || 0);
+
+    if (tx.type === "income") {
+      income += amount;
+    } else {
+      expense += amount;
+    }
+  });
+
+  const balance = income - expense;
+
+  $("reportTotalIncome").textContent = formatMoney(income);
+  $("reportTotalExpense").textContent = formatMoney(expense);
+  $("reportBalance").textContent = formatMoney(balance);
+
+  $("reportTransactionCount").textContent =
+    transactions.length.toLocaleString("vi-VN");
+
+  $("reportBalance").style.color =
+    balance >= 0 ? "#10b981" : "#ef4444";
+}
+
+/* ===== BIỂU ĐỒ CỘT ===== */
+
+function renderReportBarChart(transactions) {
+  if (typeof Chart === "undefined") return;
+
+  const period = $("reportPeriod").value;
+
+  const buckets = new Map();
+
+  transactions.forEach(tx => {
+    const date = tx.date;
 
     let key = date;
 
-    if (granularity === "month") {
+    if (period === "year" || period === "all") {
       key = date.slice(0, 7);
-    }
-
-    if (granularity === "year") {
-      key = date.slice(0, 4);
-    }
-
-    if (granularity === "quarter") {
-      const year = date.slice(0, 4);
-      const month = Number(date.slice(5, 7));
-      key = `${year}-Q${Math.ceil(month / 3)}`;
+    } else if (period === "quarter") {
+      key = date.slice(0, 7);
+    } else if (period === "month") {
+      key = date;
+    } else if (period === "range") {
+      key = date;
     }
 
     if (!buckets.has(key)) {
@@ -2599,13 +3159,16 @@ function renderReportChart() {
       });
     }
 
-    buckets.get(key)[tx.type] += Number(tx.amount || 0);
+    const bucket = buckets.get(key);
+
+    bucket[tx.type] += Number(tx.amount || 0);
   });
 
   const labels = [...buckets.keys()].sort();
 
   if (reportChart) {
     reportChart.destroy();
+    reportChart = null;
   }
 
   reportChart = new Chart(
@@ -2616,18 +3179,22 @@ function renderReportChart() {
       data: {
         labels: labels.length
           ? labels
-          : ["Chưa có dữ liệu"],
+          : ["Không có dữ liệu"],
 
         datasets: [
           {
             label: "Thu tiền",
-            data: labels.map(k => buckets.get(k).income),
+            data: labels.length
+              ? labels.map(k => buckets.get(k).income)
+              : [0],
             backgroundColor: "#10b981",
             borderRadius: 6
           },
           {
             label: "Chi tiền",
-            data: labels.map(k => buckets.get(k).expense),
+            data: labels.length
+              ? labels.map(k => buckets.get(k).expense)
+              : [0],
             backgroundColor: "#ef4444",
             borderRadius: 6
           }
@@ -2637,9 +3204,24 @@ function renderReportChart() {
       options: {
         responsive: true,
         maintainAspectRatio: false,
+
+        plugins: {
+          tooltip: {
+            callbacks: {
+              label: context =>
+                context.dataset.label + ": " +
+                formatMoney(context.parsed.y)
+            }
+          }
+        },
+
         scales: {
           y: {
-            beginAtZero: true
+            beginAtZero: true,
+            ticks: {
+              callback: value =>
+                Number(value).toLocaleString("vi-VN")
+            }
           }
         }
       }
@@ -2647,6 +3229,282 @@ function renderReportChart() {
   );
 }
 
+/* ===== BIỂU ĐỒ TRÒN CHI TIÊU ===== */
+
+function renderExpensePieChart(transactions) {
+  if (typeof Chart === "undefined") return;
+
+  const groups = groupReportCategories(
+    transactions,
+    "expense"
+  );
+
+  const total = groups.reduce(
+    (sum, group) => sum + group.amount,
+    0
+  );
+
+  if (expensePieChart) {
+    expensePieChart.destroy();
+    expensePieChart = null;
+  }
+
+  expensePieChart = new Chart(
+    $("expensePieChart"),
+    {
+      type: "doughnut",
+
+      data: {
+        labels: groups.length
+          ? groups.map(g => g.name)
+          : ["Chưa có chi tiêu"],
+
+        datasets: [{
+          data: groups.length
+            ? groups.map(g => g.amount)
+            : [1],
+
+          backgroundColor: groups.length
+            ? groups.map(
+                (_, index) =>
+                  REPORT_COLORS[index % REPORT_COLORS.length]
+              )
+            : ["#e2e8f0"],
+
+          borderColor: "#ffffff",
+          borderWidth: 3,
+          hoverOffset: 8
+        }]
+      },
+
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: "58%",
+
+        plugins: {
+          legend: {
+            position: "bottom",
+            labels: {
+              usePointStyle: true,
+              padding: 15
+            }
+          },
+
+          tooltip: {
+            callbacks: {
+              label: context => {
+                if (!total) return "Chưa có chi tiêu";
+
+                const amount = Number(context.raw || 0);
+                const percent = amount / total * 100;
+
+                return (
+                  context.label + ": " +
+                  formatMoney(amount) +
+                  " (" + percent.toFixed(1) + "%)"
+                );
+              }
+            }
+          }
+        }
+      }
+    }
+  );
+
+  renderCategoryBreakdown(
+    "expenseCategoryBreakdown",
+    groups,
+    total
+  );
+}
+
+/* ===== THANH PHẦN TRĂM HẠNG MỤC ===== */
+
+function renderCategoryBreakdown(elementId, groups, total) {
+  const container = $(elementId);
+
+  if (!groups.length || total <= 0) {
+    container.innerHTML = `
+      <p style="
+        text-align:center;
+        padding:20px;
+        color:#94a3b8;
+      ">
+        Chưa có dữ liệu trong khoảng thời gian này.
+      </p>
+    `;
+    return;
+  }
+
+  container.innerHTML = groups.map((group, index) => {
+    const percent = group.amount / total * 100;
+
+    const color =
+      REPORT_COLORS[index % REPORT_COLORS.length];
+
+    return `
+      <div class="report-category-row">
+
+        <div class="report-category-heading">
+
+          <span>
+            <span style="color:${color};">●</span>
+            ${escapeHtml(group.name)}
+          </span>
+
+          <strong>
+            ${percent.toFixed(1)}%
+            <br>
+            ${formatMoney(group.amount)}
+          </strong>
+
+        </div>
+
+        <div class="report-progress">
+
+          <div class="report-progress-fill"
+               style="
+                 width:${percent}%;
+                 background:${color};
+               ">
+          </div>
+
+        </div>
+
+      </div>
+    `;
+  }).join("");
+}
+
+/* ===== CHI TIẾT NGUỒN THU ===== */
+
+function renderIncomeBreakdown(transactions) {
+  const groups = groupReportCategories(
+    transactions,
+    "income"
+  );
+
+  const total = groups.reduce(
+    (sum, group) => sum + group.amount,
+    0
+  );
+
+  renderCategoryBreakdown(
+    "incomeCategoryBreakdown",
+    groups,
+    total
+  );
+}
+
+/* ===== DANH SÁCH GIAO DỊCH CHI TIẾT ===== */
+
+function renderReportDetails() {
+  const transactions = reportFilteredData
+    .filter(tx =>
+      reportDetailType === "all" ||
+      tx.type === reportDetailType
+    )
+    .sort((a, b) =>
+      (b.date + " " + (b.time || ""))
+        .localeCompare(a.date + " " + (a.time || ""))
+    );
+
+  document.querySelectorAll(".report-detail-tab")
+    .forEach(button => {
+      button.classList.toggle(
+        "active",
+        button.dataset.reportType === reportDetailType
+      );
+    });
+
+  if (!transactions.length) {
+    $("reportDetailBody").innerHTML = `
+      <tr>
+        <td colspan="4"
+            style="text-align:center;padding:25px;">
+          Không có giao dịch phù hợp.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  $("reportDetailBody").innerHTML =
+    transactions.map(tx => {
+      const cat = state.categories.find(
+        c => c.id === tx.catId
+      );
+
+      const isIncome = tx.type === "income";
+
+      return `
+        <tr>
+
+          <td style="white-space:nowrap;">
+            ${escapeHtml(tx.date)}
+          </td>
+
+          <td>
+            ${escapeHtml(cat?.icon || "💰")}
+            ${escapeHtml(cat?.name || tx.catName || "Khác")}
+          </td>
+
+          <td>
+            ${escapeHtml(tx.note || "")}
+          </td>
+
+          <td class="num-r
+              ${isIncome ? "txt-inc" : "txt-exp"}">
+
+            ${isIncome ? "+" : "-"}
+            ${formatMoney(tx.amount)}
+
+          </td>
+
+        </tr>
+      `;
+    }).join("");
+}
+
+/* ===== HÀM TỔNG HỢP BÁO CÁO ===== */
+
+function renderReportChart() {
+  initReportFilters();
+
+  const transactions = getReportTransactions();
+
+  if (transactions === null) return;
+
+  reportFilteredData = transactions;
+
+  renderReportSummary(transactions);
+  renderReportBarChart(transactions);
+  renderExpensePieChart(transactions);
+  renderIncomeBreakdown(transactions);
+  renderReportDetails();
+}
+
+/* ===== SỰ KIỆN BÁO CÁO ===== */
+
+function bindAdvancedReportEvents() {
+  $("reportPeriod").addEventListener("change", () => {
+    updateReportDateControls();
+  });
+
+  $("applyReportFilter").addEventListener(
+    "click",
+    renderReportChart
+  );
+
+  document.querySelectorAll(".report-detail-tab")
+    .forEach(button => {
+      button.addEventListener("click", () => {
+        reportDetailType = button.dataset.reportType;
+        renderReportDetails();
+      });
+    });
+}
 /* ===== CHUYỂN GIAO DIỆN ===== */
 
 function switchView(view) {
@@ -3097,10 +3955,15 @@ function initialize() {
   $("filterMonth").value =
     String(new Date().getMonth() + 1);
 
-  loadState();
-  bindEvents();
-  refreshAll();
-  initFirebase();
+ loadState();
+bindEvents();
+
+// Kích hoạt báo cáo nâng cao
+initReportFilters();
+bindAdvancedReportEvents();
+
+refreshAll();
+initFirebase();
 }
 
 initialize();
