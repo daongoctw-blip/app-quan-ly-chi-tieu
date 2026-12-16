@@ -1,15 +1,27 @@
 {
+  "id": "/app-quan-ly-chi-tieu/",
   "name": "Sổ Thu Chi Cá Nhân",
   "short_name": "Sổ Thu Chi",
-  "start_url": "./index.html",
+  "description": "Ứng dụng quản lý thu chi cá nhân, thống kê tài chính và đồng bộ dữ liệu.",
+  "lang": "vi",
+  "start_url": "/app-quan-ly-chi-tieu/",
+  "scope": "/app-quan-ly-chi-tieu/",
   "display": "standalone",
-  "background_color": "#e7f3fc",
+  "orientation": "any",
+  "background_color": "#f3f7fb",
   "theme_color": "#0ea5e9",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/2344/2344132.png",
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
