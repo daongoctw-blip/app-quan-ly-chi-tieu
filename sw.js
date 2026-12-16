@@ -1,4 +1,6 @@
-const CACHE_NAME = "so-thu-chi-v1";
+/* ===== SERVICE WORKER - SO THU CHI ===== */
+
+const CACHE_NAME = "so-thu-chi-v2";
 
 const APP_PATH = "/app-quan-ly-chi-tieu/";
 
@@ -6,9 +8,11 @@ const APP_FILES = [
   APP_PATH,
   APP_PATH + "index.html",
   APP_PATH + "manifest.json",
-  APP_PATH + "icon-192.png",
-  APP_PATH + "icon-512.png"
+  APP_PATH + "icon_192.png",
+  APP_PATH + "icon_512.png"
 ];
+
+/* ===== CAI DAT ===== */
 
 self.addEventListener("install", event => {
   event.waitUntil(
@@ -18,6 +22,8 @@ self.addEventListener("install", event => {
 
   self.skipWaiting();
 });
+
+/* ===== KICH HOAT ===== */
 
 self.addEventListener("activate", event => {
   event.waitUntil(
@@ -32,6 +38,8 @@ self.addEventListener("activate", event => {
 
   self.clients.claim();
 });
+
+/* ===== XU LY TRUY CAP ===== */
 
 self.addEventListener("fetch", event => {
   const request = event.request;
